@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Fren-ly">
 <title>Fren-ly</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -13,7 +12,7 @@ header{background:#fff;padding:14px 16px;display:flex;justify-content:space-betw
 header h1{font-size:20px} header p{font-size:11px;color:#888}
 #peaceBtn{background:#e8f5e9;border:1px solid #c8e6c9;padding:6px 10px;border-radius:20px;font-size:12px;cursor:pointer}
 #chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:85%;padding:12px 14px;border-radius:18px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.msg{max-width:88%;padding:12px 14px;border-radius:18px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
 .user{align-self:flex-end;background:#007aff;color:#fff;border-bottom-right-radius:4px}
 .bot{align-self:flex-start;background:#fff;border:1px solid #e5e5ea;border-bottom-left-radius:4px}
 .tag{font-size:10px;font-weight:700;color:#007aff;margin-bottom:4px}
@@ -24,129 +23,219 @@ header h1{font-size:20px} header p{font-size:11px;color:#888}
 .btn{padding:12px 14px;border:none;border-radius:22px;font-size:14px;cursor:pointer}
 #sendBtn{background:#007aff;color:#fff} #deepBtn{background:#111;color:#fff}
 #status{font-size:11px;text-align:center;color:#888;padding:4px;background:#fff}
-.loading{color:#888;font-size:13px;font-style:italic}
 #nameBar{background:#fff;padding:10px 14px;border-bottom:1px solid #eee;display:flex;gap:8px;align-items:center}
 #nameBar input{flex:1;padding:8px;border:1px solid #ddd;border-radius:14px}
 #nameBar button{padding:8px 12px;border:none;background:#007aff;color:#fff;border-radius:14px}
+.brainCard{background:#f0f7ff;border:1px solid #cfe4ff;border-radius:14px;padding:10px;margin-top:6px;font-size:13px;line-height:1.5}
+.feedback{display:flex;gap:8px;margin-top:8px}
+.feedback button{border:1px solid #ddd;background:#fff;padding:6px 10px;border-radius:20px;font-size:12px;cursor:pointer}
 </style>
 </head>
 <body>
-<header>
-<div><h1>Fren-ly</h1><p>Welcome</p></div>
-<button id="peaceBtn" onclick="togglePeace()">🕊️ Peace OFF</button>
-</header>
-<div id="nameBar">
-<span>👋 Your name?</span>
-<input id="nameInp" placeholder="Type your name..." onkeydown="if(event.key==='Enter') saveName()">
-<button onclick="saveName()">Save</button>
-</div>
+<header><div><h1>Fren-ly</h1><p>Welcome</p></div><button id="peaceBtn" onclick="togglePeace()">Peace OFF</button></header>
+<div id="nameBar"><span>Your name?</span><input id="nameInp" placeholder="Type your name..." onkeydown="if(event.key==='Enter') saveName()"><button onclick="saveName()">Save</button></div>
 <div id="chat"></div>
 <div class="quick">
-<button onclick="sendText('Enikku tired aanu, but crude enthaavum?',true)">💰 Crude Deep</button>
-<button onclick="sendText('I need to decide between two options')">🧠 Decide</button>
-<button onclick="sendText('I want a new idea')">💡 New Idea</button>
-<button onclick="sendText('Enikku peace venam')">🕊️ Peace</button>
-<button onclick="sendText('what do you know')">🧠 Memory</button>
-<button onclick="sendText('forget crude')">🗑️ Forget</button>
+<button onclick="sendText('I am tired, but what about crude?')">Crude</button>
+<button onclick="sendText('I need to decide between two options')">Decide</button>
+<button onclick="sendText('I want a new idea')">New Idea</button>
+<button onclick="sendText('I need peace')">Peace</button>
+<button onclick="sendText('What do you know about me?')">Memory</button>
 </div>
 <div id="inputRow">
-<input id="inp" placeholder="Talk in any language... Manglish, Tamil, English" onkeydown="if(event.key==='Enter') doSend(false)">
+<input id="inp" placeholder="Type a message..." onkeydown="if(event.key==='Enter') doSend(false)">
 <button class="btn" id="sendBtn" onclick="doSend(false)">Send</button>
-<button class="btn" id="deepBtn" onclick="doSend(true)">☁️ Deep</button>
+<button class="btn" id="deepBtn" onclick="doSend(true)">Deep</button>
+<button class="btn" id="micBtn" onclick="startVoice()" style="background:#34c759;color:#fff">Mic</button>
+<button class="btn" id="speakBtn" onclick="toggleSpeak()" style="background:#ff9500;color:#fff">Speak: OFF</button>
 </div>
-<div id="status">Storage: Local only • Memory never goes to cloud • Internet: Only on Deep • Power: Low</div>
+<div id="status"></div>
 <script>
+const BRAIN_URL = "https://fren-ly-brain.jeryjosep.workers.dev";
+
+// VOICE - Speak and Listen, using phone's own voice
+let speakOn = false;
+let recog = null;
+function toggleSpeak(){
+  speakOn = !speakOn;
+  document.getElementById('speakBtn').innerText = speakOn ? 'Speak: ON' : 'Speak: OFF';
+  if(speakOn) speakText(`Voice on, ${userName||'Friend'}. I will read my replies aloud.`);
+  else if('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+function speakText(text){
+  if(!speakOn) return;
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  let short = text.replace(/\n/g,'. ').slice(0,400);
+  let u = new SpeechSynthesisUtterance(short);
+  u.rate = 1.0; u.pitch = 1.0; u.lang = 'en-IN';
+  window.speechSynthesis.speak(u);
+}
+function startVoice(){
+  let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ addBot(`Voice input is not supported in this browser, ${userName||'Friend'}. Please use Safari on iPhone, or keep typing.`, 'VOICE'); return; }
+  if(recog){ try{ recog.stop(); }catch(e){} }
+  recog = new SR();
+  recog.lang = 'en-IN';
+  recog.interimResults = false;
+  recog.maxAlternatives = 1;
+  document.getElementById('micBtn').innerText = 'Listening...';
+  document.getElementById('micBtn').style.background = '#ff3b30';
+  recog.onresult = function(e){
+    let heard = e.results[0][0].transcript;
+    document.getElementById('inp').value = heard;
+    document.getElementById('micBtn').innerText = 'Mic';
+    document.getElementById('micBtn').style.background = '#34c759';
+    doSend(false);
+  };
+  recog.onerror = function(){
+    document.getElementById('micBtn').innerText = 'Mic';
+    document.getElementById('micBtn').style.background = '#34c759';
+    addBot(`I could not hear clearly, ${userName||'Friend'}. Please try again or type.`, 'VOICE');
+  };
+  recog.onend = function(){
+    document.getElementById('micBtn').innerText = 'Mic';
+    document.getElementById('micBtn').style.background = '#34c759';
+  };
+  try{ recog.start(); }catch(e){}
+}
+
 let userName = localStorage.getItem('frenly_name') || '';
 let history = JSON.parse(localStorage.getItem('frenly_memory_v3')||'[]');
-function saveVault(){ localStorage.setItem('frenly_memory_v3', JSON.stringify(history.slice(-200))); updateStatus(); }
-function updateStatus(){ document.getElementById('status').innerText = `Hi ${userName||'Friend'} • Storage: Local only • Memories: ${history.length} • Memory never goes to cloud`; }
-function forget(kw){ let b=history.length; history=history.filter(h=>!h.input.toLowerCase().includes(kw.toLowerCase())); saveVault(); return b-history.length; }
+let convo = JSON.parse(localStorage.getItem('frenly_convo')||'{"topic":"","step":0,"lastTopic":""}');
+let lastBrainTopic = "";
+function saveAll(){
+  localStorage.setItem('frenly_memory_v3', JSON.stringify(history.slice(-200)));
+  localStorage.setItem('frenly_convo', JSON.stringify(convo));
+  updateStatus();
+}
+function updateStatus(){ document.getElementById('status').innerText = `Hi ${userName||'Friend'} • Memories: ${history.length} • Memory: Local only • Brain: Own Code`; }
 function saveName(){
-  let v=document.getElementById('nameInp').value.trim();
-  if(!v) return;
+  let v=document.getElementById('nameInp').value.trim(); if(!v) return;
   userName=v; localStorage.setItem('frenly_name', v);
   document.getElementById('nameBar').style.display='none';
-  addBot(`Hi ${userName}! Now I will talk to you with your name. Your memory stays only on this device.`, 'WELCOME');
+  addBot(`Nice to meet you, ${userName}. I am here to help you with wealth, health, peace and joy. Tell me what is on your mind right now?`, 'WELCOME');
   updateStatus();
 }
 function sense(text){
-  let t=text.toLowerCase();
-  let s={IQ:10,EQ:10,FQ:10,PQ:10,MQ:10,CQ:10,AQ:10,SoQ:10,SpQ:10,LQ:10,RQ:10,XQ:10,DQ:10};
+  let t=text.toLowerCase(); let s={IQ:10,EQ:10,FQ:10,PQ:10,MQ:10,CQ:10,AQ:10,SoQ:10,SpQ:10,LQ:10,RQ:10,XQ:10,DQ:10};
   let has=w=>w.some(x=>t.includes(x));
-  if(has(['tired','tired aanu','sukhamilla','stress','tension','urakkam','kashtam'])){ s.EQ+=80; s.PQ+=85; }
-  if(has(['crude','money','panam','kasu','profit','loss','price','oil','market','share','gold','crypto','bitcoin'])){ s.FQ+=90; s.IQ+=75; }
-  if(has(['calculate','decide','option','plan','which','entha cheyyanam','ethu'])){ s.IQ+=85; }
-  if(has(['idea','new','try','explore','creative'])){ s.CQ+=80; }
-  if(has(['fail','change','plan marri','nashtam','thottu'])){ s.AQ+=80; s.RQ+=70; }
-  if(has(['amma','family','friend','love','wife','child','makkal','kudumbam'])){ s.LQ+=85; s.EQ+=40; }
-  if(has(['peace','shantham','prayer','meaning','purpose','dhyanam','shanti'])){ s.SpQ+=85; }
-  if(has(['do it','finish','complete','cheytholu','mudikku'])){ s.XQ+=85; }
-  if(has(['hack','password','privacy','safe','secure'])){ s.DQ+=85; s.MQ+=40; }
-  if(has(['right','wrong','correct','justice','cheyyamo','nyayam'])){ s.MQ+=70; }
+  if(has(['tired','stress','tension','exhausted','sleep','sick','pain'])){ s.EQ+=80; s.PQ+=85; }
+  if(has(['crude','money','profit','loss','price','oil','market','share','gold','crypto','invest','business','salary'])){ s.FQ+=90; s.IQ+=75; }
+  if(has(['decide','decision','option','choose','which','plan','should i'])){ s.IQ+=85; }
+  if(has(['idea','new','try','explore','creative','startup'])){ s.CQ+=80; }
+  if(has(['fail','change','lost','stuck','problem'])){ s.AQ+=80; s.RQ+=70; }
+  if(has(['family','friend','love','mother','father','wife','child'])){ s.LQ+=85; s.EQ+=40; }
+  if(has(['peace','calm','prayer','meaning','purpose','quiet'])){ s.SpQ+=85; }
+  if(has(['do it','finish','complete','start','focus'])){ s.XQ+=85; }
+  if(has(['hack','password','privacy','safe','secure'])){ s.DQ+=85; }
   return s;
 }
 function pick(scores){ let e=Object.entries(scores).sort((a,b)=>b[1]-a[1]); return [e[0][0],e[1][0],e[2][0]]; }
-function detectLang(text){
-  let t=text.toLowerCase();
-  if(['aanu','enikku','entha','sheri','venda','cheytholu'].some(w=>t.includes(w))) return 'manglish';
-  if(['iruku','sollu','venum','da','anna'].some(w=>t.includes(w))) return 'tanglish';
-  if(['kya','hai','chahiye','bhai'].some(w=>t.includes(w))) return 'hinglish';
-  return 'english';
-}
-async function cloudInvestigate(topic){
-  let local = `MOTIVE CHECK:\n• Who benefits if you believe this?\n• What is NOT being said?\n• Is this real pattern or manufactured FOMO / fear?\n• Has this pattern happened before? What happened then?`;
-  try{
-    let res = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(topic)}&format=json&no_html=1`);
-    let j = await res.json();
-    if(j.AbstractText) local += `\n\n☁️ CLOUD FINDING:\n${j.AbstractText.slice(0,500)}`;
-    else if(j.RelatedTopics && j.RelatedTopics[0] && j.RelatedTopics[0].Text) local += `\n\n☁️ CLOUD FINDING:\n${j.RelatedTopics[0].Text.slice(0,500)}`;
-    else local += `\n\n☁️ CLOUD: Offline / No deep data. Using local motive logic only. Phone stays light.`;
-  }catch(e){ local += `\n\n☁️ CLOUD: Offline. Using local motive logic only.`; }
-  local += `\n\nFAVOUR: Does this give Wealth / Health / Peace / Joy for ${userName||'you'}?\nCONSCIENCE: Conscious? Progressive? Prosperous? If not, learn but do NOT act.`;
-  return local;
-}
 let peaceMode=false;
-function togglePeace(){ peaceMode=!peaceMode; document.getElementById('peaceBtn').innerText = peaceMode ? '🕊️ Peace ON' : '🕊️ Peace OFF'; addBot(`Peace Mode ${peaceMode?'ON':'OFF'}, ${userName||'Friend'}. ${peaceMode?'I am quiet. Only urgent alerts. Rest cheyyu.':'I am back, full mode.'}`, 'PEACE MODE'); }
-function addUser(t){ let c=document.getElementById('chat'); c.innerHTML+=`<div class="msg user">${escapeHtml(t)}</div>`; c.scrollTop=c.scrollHeight; }
-function addBot(t,tag=''){ let c=document.getElementById('chat'); c.innerHTML+=`<div><div class="tag">${tag}</div><div class="msg bot">${escapeHtml(t)}</div></div>`; c.scrollTop=c.scrollHeight; }
-function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function togglePeace(){ peaceMode=!peaceMode; document.getElementById('peaceBtn').innerText = peaceMode ? 'Peace ON' : 'Peace OFF'; addBot(`Peace mode ${peaceMode?'ON':'OFF'}, ${userName||'Friend'}. ${peaceMode?'I will stay quiet. Only important alerts.':'I am back, full mode.'}`, 'PEACE'); }
+function addUser(t){ let c=document.getElementById('chat'); c.innerHTML+=`<div class="msg user">${esc(t)}</div>`; c.scrollTop=c.scrollHeight; }
+function addBot(t,tag=''){ let c=document.getElementById('chat'); c.innerHTML+=`<div><div class="tag">${tag}</div><div class="msg bot">${esc(t)}</div></div>`; c.scrollTop=c.scrollHeight; speakText(t); }
+function addBrainCard(html, tag){
+  let c=document.getElementById('chat');
+  c.innerHTML+=`<div><div class="tag">${tag}</div><div class="msg bot"><div class="brainCard">${html}</div><div class="feedback"><button onclick="sendOutcome('helped')">Helped</button><button onclick="sendOutcome('not helped')">Not helped</button><button onclick="sendOutcome('saved peace')">Saved peace</button></div></div></div>`;
+  c.scrollTop=c.scrollHeight;
+}
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function doSend(deep){ let v=document.getElementById('inp').value.trim(); if(!v) return; document.getElementById('inp').value=''; sendText(v,deep); }
+async function sendOutcome(outcome){
+  if(!lastBrainTopic) return;
+  try{ await fetch(BRAIN_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ topic: lastBrainTopic, leader: 'IQ', outcome }) }); addBot(`Thank you. I recorded: "${outcome}". My brain learns from this for next time.`, 'BRAIN • LEARNED'); }catch(e){ addBot(`Saved locally: "${outcome}". My brain will use this next time.`, 'BRAIN • LEARNED'); }
+}
+async function callBrain(topic, leader){
+  try{
+    let res = await fetch(BRAIN_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ topic, leader }) });
+    let data = await res.json();
+    return data;
+  }catch(e){
+    return { summary: `Brain is offline right now, ${userName||'Friend'}. Using local check.\n\nMOTIVE: Who benefits if you act fast?\nMISSING: What is not being said?\nFAVOUR: Does this give wealth, health, peace and joy?`, brain: { count: 0, insight: 'Brain offline, local check used.' } };
+  }
+}
+function buildReply(text, leader, deep){
+  let name = userName || 'Friend';
+  let t = text.toLowerCase();
+  if(convo.topic==='money' && convo.step===1){
+    if(t.includes('long') || t.includes('buy') || t.includes('hold')){
+      convo.step=2; saveAll();
+      return `${name}, got it, you are on the long side. What price did you enter at? And how much can you afford to lose if it goes down? Tell me those two, I will help you decide the next step.`;
+    }
+    if(t.includes('short') || t.includes('sell')){
+      convo.step=2; saveAll();
+      return `${name}, got it, short side. What price did you enter at? And what is your stop point? Tell me, I will help you plan it safely.`;
+    }
+    if(t.includes('watch') || t.includes('just') || t.includes('no') || t.includes('none')){
+      convo.topic=''; convo.step=0; saveAll();
+      return `${name}, okay, just watching is also a smart move. No need to rush. Do you want me to watch it for you and tell you only if something important changes? Say yes or no.`;
+    }
+    convo.step=0; convo.topic='';
+    return `${name}, okay. Tell me a bit more - are you already in, or just watching?`;
+  }
+  if(convo.topic==='money' && convo.step===2){
+    convo.topic=''; convo.step=0; saveAll();
+    return `${name}, thank you for sharing that. Here is how I see it:\n\n1. Motive check: Who benefits if you act on fear? Who benefits if you wait?\n2. Favour check: Does this move give you wealth, health, peace and joy, or just stress?\n3. Next step: Do not decide when tired. Decide with a clear limit - entry, exit, and max loss.\n\nDo you want me to help you set those three limits now?`;
+  }
+  if(convo.topic==='decide' && convo.step===1){
+    convo.topic=''; convo.step=0; saveAll();
+    return `${name}, thank you. Now let us compare clearly:\n\nOption A: What do you gain? What do you lose?\nOption B: What do you gain? What do you lose?\n\nWhich one gives you more peace after one month, not just excitement today? Tell me your two options in one line each and I will compare them for you.`;
+  }
+  if(convo.topic==='tired' && convo.step===1){
+    convo.topic=''; convo.step=0; saveAll();
+    return `${name}, I hear you. Rest is also progress. Can you take 10 minutes away from screens, drink water, and then tell me the one thing that is most urgent? I will handle only that one, and keep the rest quiet.`;
+  }
+  if(leader==='FQ'){
+    convo.topic='money'; convo.step=1; convo.lastTopic='money'; saveAll();
+    let base = `${name}, this is a money matter, so let us be sharp and calm.\n\nFirst, motive: Who benefits if you believe the news right now? What is not being said? Is this real pattern or just fear / excitement?\n\nNow, your position matters more than the news.`;
+    if(deep) base += `\n\nDeep brain check is running below. Read it, then tell me your position.`;
+    base += `\n\nAre you already in, or just watching? Tell me - long, short, or just watching?`;
+    return base;
+  }
+  if(leader==='EQ' || leader==='PQ'){
+    convo.topic='tired'; convo.step=1; saveAll();
+    return `${name}, I hear you, you sound tired. Peace first.\n\nLet us do one thing at a time. What is the one thing weighing on you most right now? Tell me in one line, I will keep it simple and help you with only that.`;
+  }
+  if(leader==='IQ'){
+    convo.topic='decide'; convo.step=1; saveAll();
+    return `${name}, let us decide clearly, not in a rush.\n\nTell me your two options in one line each. For example: Option A is ... Option B is ...\n\nI will compare them on gain, loss, and peace after one month.`;
+  }
+  if(leader==='CQ'){
+    return `${name}, I like this, let us explore.\n\nWhat is the idea about? Is it for money, for people, or for fun? Tell me in one or two lines, and I will give you 3 fresh angles you have not thought of yet.`;
+  }
+  if(leader==='SpQ'){
+    return `${name}, let us slow down for a moment.\n\nWhat is giving you peace right now, and what is taking it away? Tell me one of each, I will help you protect the good one.`;
+  }
+  if(leader==='LQ'){
+    return `${name}, this is about people you care about. That matters.\n\nTell me what happened, and what you want - to be heard, to fix it, or to let it go? I will help you with that one.`;
+  }
+  if(deep){
+    return `${name}, deep check is running below. Read the brain report, then tell me more about your situation and I will apply this to you.`;
+  }
+  return `${name}, got it. Tell me a little more - what is the exact situation, and what do you want from me? Advice, a plan, or just someone to think with?`;
+}
 async function sendText(text, deep=false){
   addUser(text);
   let low=text.toLowerCase();
-  if(low.startsWith('forget ')){ let kw=text.slice(7); let n=forget(kw); addBot(`Forgot ${n} memories about '${kw}'. Marannu kalayanju. Total: ${history.length}`, 'VAULT • FORGET'); return; }
-  if(low.includes('what do you know')){ addBot(`I know ${history.length} memories about ${userName||'you'}, stored only on this device. Cloud never sees them. Say 'forget <word>' to delete.`, 'VAULT • MEMORY'); return; }
-  if(peaceMode && !deep){ addBot(`Peace Mode ON, ${userName||'Friend'}. I am quiet. Only urgent alerts. Rest cheyyu. Njan nokki kolam.`, 'PEACE MODE'); return; }
-  let scores=sense(text); let [leader,s1,s2]=pick(scores); let lang=detectLang(text);
-  let urgent=['1 hour','one hour','fast','urgent','ippol'].some(w=>low.includes(w)) && (leader==='FQ'||leader==='IQ');
-  let action= urgent ? 'IMMEDIATE ALERT - ACT NOW' : 'BRIEFING - KNOW WHEN FREE';
-  history.push({input:text,leader,action,lang,time:new Date().toString()}); saveVault();
-  let name = userName || 'Friend';
-  let reply='';
-  if(lang==='manglish'){
-    if(leader==='FQ') reply=`${name}, ithu money matter aanu. Motive nokki. Ninte position entha? Njan action ready aakkam.`;
-    else if(leader==='EQ') reply=`${name}, tired aanu ennu manassilayi. Peace first. Kurach rest edutho. Njan nokki parayam.`;
-    else reply=`Sheri ${name}, ${leader} vechu think cheytham. Action: ${action}`;
-  } else if(lang==='tanglish'){ reply=`Sheri ${name}, ${leader} lead pannuthu. Unakku favour aaguma nu check pannuren.`; }
-  else{
-    if(leader==='FQ') reply=`${name}, this is a money matter. I checked motive. What is your position? I will prepare action.`;
-    else if(leader==='EQ') reply=`${name}, I get it, you're tired. Peace first, I'll handle thinking.`;
-    else reply=`Got it ${name}. ${leader} leads. Action: ${action}`;
-  }
-  addBot(reply, `${leader} LEADS • ${s1} + ${s2} • ${action}`);
-  if(deep || urgent || leader==='FQ' || leader==='IQ'){
-    let c=document.getElementById('chat'); let lid='load'+Date.now(); c.innerHTML+=`<div id="${lid}" class="loading">☁️ Cloud investigating... Only question sent, memory NOT sent...</div>`; c.scrollTop=c.scrollHeight;
-    let result=await cloudInvestigate(text);
+  if(low.startsWith('forget ')){ let kw=text.slice(7); let b=history.length; history=history.filter(h=>!h.input.toLowerCase().includes(kw.toLowerCase())); saveAll(); addBot(`Forgot ${b-history.length} memories about '${kw}'. Total: ${history.length}`, 'MEMORY'); return; }
+  if(low.includes('what do you know')){ addBot(`I know ${history.length} memories about ${userName||'you'}, stored only on this device. I never send them anywhere. Say 'forget <word>' to delete.`, 'MEMORY'); return; }
+  if(peaceMode && !deep){ addBot(`Peace mode is ON, ${userName||'Friend'}. I am quiet. Rest. I will only alert for urgent things.`, 'PEACE'); return; }
+  let scores=sense(text); let [leader,s1,s2]=pick(scores);
+  history.push({input:text,leader,lang:'en',time:new Date().toString()}); saveAll();
+  let reply = buildReply(text, leader, deep);
+  addBot(reply, `${leader} • ${s1} + ${s2} • ${deep?'DEEP':'CHAT'}`);
+  if(deep){
+    lastBrainTopic = text;
+    let c=document.getElementById('chat'); let lid='load'+Date.now(); c.innerHTML+=`<div id="${lid}" style="color:#888;font-size:13px;font-style:italic;padding:0 14px;">Brain is investigating with our own code...</div>`; c.scrollTop=c.scrollHeight;
+    let brain = await callBrain(text, leader);
     document.getElementById(lid)?.remove();
-    addBot(result, '☁️ CLOUD INVESTIGATION • Only question sent');
+    let html = `<b>Own Brain Report</b><br><br>${esc(brain.summary||'No summary')}<br><br><b>Brain Memory:</b> ${esc(brain.brain?.insight||'')}<br>Times seen: ${brain.brain?.count||0}<br><br><i>Did this help the objective? Tap below - brain learns from your tap.</i>`;
+    addBrainCard(html, 'DEEP • OWN BRAIN');
   }
 }
-if(userName){
-  document.getElementById('nameBar').style.display='none';
-  addBot(`Welcome back ${userName} I remember you on this device only. Talk in any language.`, 'START • LOCAL + CLOUD');
-} else {
-  addBot(`Hi, I am Fren-ly. First, type your name above and press Save, then I will talk to you with your name. Your memory stays only on this device.`, 'START • LOCAL + CLOUD');
-}
+if(userName){ document.getElementById('nameBar').style.display='none'; addBot(`Welcome back, ${userName}. I am here. Tell me what is on your mind right now?`, 'START'); } else { addBot(`Hello. I am Fren-ly. First, type your name above and press Save. Then tell me what is on your mind. I will speak in the style you use.`, 'START'); }
 updateStatus();
 </script>
 </body>

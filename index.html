@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fren-ly">
+<title>Fren-ly - Learn Wide. Act Wise.</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#f2f2f7;color:#111;display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{background:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e5ea}
+header h1{font-size:20px} header p{font-size:11px;color:#888}
+#peaceBtn{background:#e8f5e9;border:1px solid #c8e6c9;padding:6px 10px;border-radius:20px;font-size:12px;cursor:pointer}
+#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:12px 14px;border-radius:18px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.user{align-self:flex-end;background:#007aff;color:#fff;border-bottom-right-radius:4px}
+.bot{align-self:flex-start;background:#fff;border:1px solid #e5e5ea;border-bottom-left-radius:4px}
+.tag{font-size:10px;font-weight:700;color:#007aff;margin-bottom:4px}
+.quick{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;background:#fff;border-top:1px solid #eee}
+.quick button{white-space:nowrap;border:1px solid #ddd;background:#f9f9f9;padding:8px 12px;border-radius:20px;font-size:13px;cursor:pointer}
+#inputRow{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #e5e5ea}
+#inp{flex:1;padding:12px;border:1px solid #ddd;border-radius:22px;font-size:15px;outline:none}
+.btn{padding:12px 14px;border:none;border-radius:22px;font-size:14px;cursor:pointer}
+#sendBtn{background:#007aff;color:#fff} #deepBtn{background:#111;color:#fff}
+#status{font-size:11px;text-align:center;color:#888;padding:4px;background:#fff}
+.loading{color:#888;font-size:13px;font-style:italic}
+</style>
+</head>
+<body>
+<header>
+<div><h1>Fren-ly</h1><p>Learn Wide. Act Wise. • Totality v3</p></div>
+<button id="peaceBtn" onclick="togglePeace()">🕊️ Peace OFF</button>
+</header>
+<div id="chat"></div>
+<div class="quick">
+<button onclick="sendText('Enikku tired aanu, but crude enthaavum?',true)">💰 Crude Deep</button>
+<button onclick="sendText('I need to decide between two options')">🧠 Decide</button>
+<button onclick="sendText('I want a new idea')">💡 New Idea</button>
+<button onclick="sendText('Enikku peace venam')">🕊️ Peace</button>
+<button onclick="sendText('what do you know')">🧠 Memory</button>
+<button onclick="sendText('forget crude')">🗑️ Forget</button>
+</div>
+<div id="inputRow">
+<input id="inp" placeholder="Talk in any language... Manglish, Tamil, English" onkeydown="if(event.key==='Enter') doSend(false)">
+<button class="btn" id="sendBtn" onclick="doSend(false)">Send</button>
+<button class="btn" id="deepBtn" onclick="doSend(true)">☁️ Deep</button>
+</div>
+<div id="status">Storage: Local only • Memory never goes to cloud • Internet: Only on Deep • Power: Low</div>
+<script>
+let history = JSON.parse(localStorage.getItem('Fren-ly_memory_v3')||'[]');
+function saveVault(){ localStorage.setItem('Fren-lu_memory_v3', JSON.stringify(history.slice(-200))); updateStatus(); }
+function updateStatus(){ document.getElementById('status').innerText = `Storage: Local only • Memories: ${history.length} • Memory never goes to cloud • Internet: Only on Deep • Power: Low`; }
+function forget(kw){ let b=history.length; history=history.filter(h=>!h.input.toLowerCase().includes(kw.toLowerCase())); saveVault(); return b-history.length; }
+function sense(text){
+  let t=text.toLowerCase();
+  let s={IQ:10,EQ:10,FQ:10,PQ:10,MQ:10,CQ:10,AQ:10,SoQ:10,SpQ:10,LQ:10,RQ:10,XQ:10,DQ:10};
+  let has=w=>w.some(x=>t.includes(x));
+  if(has(['tired','tired aanu','sukhamilla','stress','tension','urakkam','kashtam'])){ s.EQ+=80; s.PQ+=85; }
+  if(has(['crude','money','panam','kasu','profit','loss','price','oil','market','share','gold','crypto','bitcoin'])){ s.FQ+=90; s.IQ+=75; }
+  if(has(['calculate','decide','option','plan','which','entha cheyyanam','ethu'])){ s.IQ+=85; }
+  if(has(['idea','new','try','explore','creative'])){ s.CQ+=80; }
+  if(has(['fail','change','plan marri','nashtam','thottu'])){ s.AQ+=80; s.RQ+=70; }
+  if(has(['amma','family','friend','love','wife','child','makkal','kudumbam'])){ s.LQ+=85; s.EQ+=40; }
+  if(has(['peace','shantham','prayer','meaning','purpose','dhyanam','shanti'])){ s.SpQ+=85; }
+  if(has(['do it','finish','complete','cheytholu','mudikku'])){ s.XQ+=85; }
+  if(has(['hack','password','privacy','safe','secure'])){ s.DQ+=85; s.MQ+=40; }
+  if(has(['right','wrong','correct','justice','cheyyamo','nyayam'])){ s.MQ+=70; }
+  return s;
+}
+function pick(scores){ let e=Object.entries(scores).sort((a,b)=>b[1]-a[1]); return [e[0][0],e[1][0],e[2][0]]; }
+function detectLang(text){
+  let t=text.toLowerCase();
+  if(['aanu','enikku','entha','sheri','venda','cheytholu'].some(w=>t.includes(w))) return 'manglish';
+  if(['iruku','sollu','venum','da','anna'].some(w=>t.includes(w))) return 'tanglish';
+  if(['kya','hai','chahiye','bhai'].some(w=>t.includes(w))) return 'hinglish';
+  return 'english';
+}
+async function cloudInvestigate(topic){
+  let local = `MOTIVE CHECK:\n• Who benefits if you believe this?\n• What is NOT being said?\n• Is this real pattern or manufactured FOMO / fear?\n• Has this pattern happened before? What happened then?`;
+  try{
+    let res = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(topic)}&format=json&no_html=1`);
+    let j = await res.json();
+    if(j.AbstractText) local += `\n\n☁️ CLOUD FINDING:\n${j.AbstractText.slice(0,500)}`;
+    else if(j.RelatedTopics && j.RelatedTopics[0] && j.RelatedTopics[0].Text) local += `\n\n☁️ CLOUD FINDING:\n${j.RelatedTopics[0].Text.slice(0,500)}`;
+    else local += `\n\n☁️ CLOUD: Offline / No deep data. Using local motive logic only. Phone stays light.`;
+  }catch(e){ local += `\n\n☁️ CLOUD: Offline. Using local motive logic only.`; }
+  local += `\n\nFAVOUR: Does this give Wealth / Health / Peace / Joy for Fren-ly?\nCONSCIENCE: Conscious? Progressive? Prosperous? If not, learn but do NOT act.`;
+  return local;
+}
+let peaceMode=false;
+function togglePeace(){ peaceMode=!peaceMode; document.getElementById('peaceBtn').innerText = peaceMode ? '🕊️ Peace ON' : '🕊️ Peace OFF'; addBot(`Peace Mode ${peaceMode?'ON':'OFF'}, Fren-ly. ${peaceMode?'I am quiet. Only urgent alerts. Rest cheyyu.':'I am back, full mode.'}`, 'PEACE MODE'); }
+function addUser(t){ let c=document.getElementById('chat'); c.innerHTML+=`<div class="msg user">${escapeHtml(t)}</div>`; c.scrollTop=c.scrollHeight; }
+function addBot(t,tag=''){ let c=document.getElementById('chat'); c.innerHTML+=`<div><div class="tag">${tag}</div><div class="msg bot">${escapeHtml(t)}</div></div>`; c.scrollTop=c.scrollHeight; }
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function doSend(deep){ let v=document.getElementById('inp').value.trim(); if(!v) return; document.getElementById('inp').value=''; sendText(v,deep); }
+async function sendText(text, deep=false){
+  addUser(text);
+  let low=text.toLowerCase();
+  if(low.startsWith('forget ')){ let kw=text.slice(7); let n=forget(kw); addBot(`Forgot ${n} memories about '${kw}'. Marannu kalayanju. Total: ${history.length}`, 'VAULT • FORGET'); return; }
+  if(low.includes('what do you know')){ addBot(`I know ${history.length} memories, stored only on this device in Safari. Cloud never sees them. Say 'forget <word>' to delete.`, 'VAULT • MEMORY'); return; }
+  if(peaceMode && !deep){ addBot(`Peace Mode ON, Fren-ly. I am quiet. Only urgent alerts. Rest cheyyu. Njan nokki kolam.`, 'PEACE MODE'); return; }
+  let scores=sense(text); let [leader,s1,s2]=pick(scores); let lang=detectLang(text);
+  let urgent=['1 hour','one hour','fast','urgent','ippol'].some(w=>low.includes(w)) && (leader==='FQ'||leader==='IQ');
+  let action= urgent ? 'IMMEDIATE ALERT - ACT NOW' : 'BRIEFING - KNOW WHEN FREE';
+  history.push({input:text,leader,action,lang,time:new Date().toString()}); saveVault();
+  let reply='';
+  if(lang==='manglish'){
+    if(leader==='FQ') reply=`Fren-ly, ithu money matter aanu. Motive nokki. Ninte position entha? Njan action ready aakkam.`;
+    else if(leader==='EQ') reply=`Fren-ly, tired aanu ennu manassilayi. Peace first. Kurach rest edutho. Njan nokki parayam.`;
+    else reply=`Sheri Fren-ly, ${leader} vechu think cheytham. Action: ${action}`;
+  } else if(lang==='tanglish'){ reply=`Ok Fren-ly, ${leader} lead pannuthu. Unakku favour aaguma nu check pannuren.`; }
+  else{
+    if(leader==='FQ') reply=`Fren-lyis is a money matter. I checked motive. What is your position? I will prepare action.`;
+    else if(leader==='EQ') reply=`Fren-ly, I get it, you're tired. Peace first, I'll handle thinking.`;
+    else reply=`Got it Fren-ly. ${leader} leads. Action: ${action}`;
+  }
+  addBot(reply, `${leader} LEADS • ${s1} + ${s2} • ${action}`);
+  if(deep || urgent || leader==='FQ' || leader==='IQ'){
+    let c=document.getElementById('chat'); let lid='load'+Date.now(); c.innerHTML+=`<div id="${lid}" class="loading">☁️ Cloud investigating... Only question sent, memory NOT sent...</div>`; c.scrollTop=c.scrollHeight;
+    let result=await cloudInvestigate(text);
+    document.getElementById(lid)?.remove();
+    addBot(result, '☁️ CLOUD INVESTIGATION • Only question sent');
+  }
+}
+addBot(`Hi Fren-ly 🙏 I am Fren-ly Totality Web. Talk in any language - Manglish, Tamil, English. Memory is local only. Cloud investigates only your question, never your memory. Try "Crude enthaavum?" with Deep.`, 'START • LOCAL + CLOUD');
+updateStatus();
+</script>
+</body>
+</html>

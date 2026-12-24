@@ -4,7 +4,7 @@ A private AI companion that checks a decision with you before you act.
 
 **Wealth, Health, Peace, Joy.** If it brings money but destroys peace, it's bad. If it brings fame but destroys health, it's bad. Learn wide, act wise.
 
-Fren-ly is for personal use. It is one file, `index.html`, with no server.
+Fren-ly is for personal use. The app is one file, `index.html`. Sync is optional and uses a small script in `cloudflare/`.
 
 ## Set up
 
@@ -84,7 +84,9 @@ The app applies these itself. The AI cannot overrule them. "Act" becomes "Wait" 
 
 | ID | Requirement | Status |
 |---|---|---|
-| P1 | Keep memory and keys only in the user's browser, encrypted with a passcode | Built |
+| P1 | Keep memory and keys in the user's browser, encrypted with a passcode | Built |
+| P7 | Optional automatic sync through the user's own Cloudflare, encrypted before it leaves the device ([setup](cloudflare/SETUP.md)) | Built |
+| P8 | Merge changes from two devices, and keep forgotten topics forgotten | Built |
 | P2 | Mask emails, PAN, UPI IDs, long numbers and API keys before sending | Built |
 | P3 | Mask names | Later |
 | P4 | Send past patterns to an AI only if the user turns it on | Built |

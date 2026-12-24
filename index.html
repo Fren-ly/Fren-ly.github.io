@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fren-ly">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#ffc02e" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#5c1231" media="(prefers-color-scheme:dark)">
-<script>if(!window.claude){const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content="connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai https://api.deepseek.com https://api.openai.com https://api.x.ai";document.head.append(m)}</script>
+<script>if(!window.claude){const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content="connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai https://api.deepseek.com https://api.openai.com https://api.x.ai https://*.jeryjosep.workers.dev";document.head.append(m)}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Hind+Madurai:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#1d0a12);--ink:light-dark(#35091b,#fdeef0);--soft:light-dark(#7a4a5b,#d3a9b6);--band:light-dark(#ffc02e,#5c1231);--onband:light-dark(#35091b,#fff3d6);--me:light-dark(#6b1236,#ffc02e);--onme:light-dark(#ffffff,#35091b);--card:light-dark(#fff0c9,#371421);--line:light-dark(#e6c9a0,#6b3448);--good:#f5a300;--mix:light-dark(#ffdf94,#8d6420);--bad:light-dark(#cf1f2e,#ff5d63)}
@@ -109,6 +109,7 @@ header button[aria-pressed=true]{background:var(--onband);color:var(--band);bord
 #many{background:var(--card);border-radius:18px;padding:14px 16px;margin:12px 0 4px}#many p{margin:2px 0 8px}
 #many input,.pv input{flex:1 1 180px}#many input{min-height:44px;border:1.5px solid var(--line);border-radius:22px;background:var(--bg);padding:4px 16px}
 .pv{padding:14px 0;border-bottom:1.5px solid var(--line)}.pv p{margin:2px 0 8px}.pv a{color:inherit}.pv input,.pv select{flex:1 1 180px;min-height:44px;border:1.5px solid var(--line);border-radius:22px;background:var(--bg);padding:4px 16px;max-width:100%}
+#syncIn input{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:22px;background:transparent;padding:4px 16px;margin:4px 0 8px}#syncIn a{color:inherit}#syncIn ol{padding-left:22px;margin:8px 0}#syncIn li{margin:8px 0}
 #uname{display:block;width:100%;max-width:340px;min-height:44px;border:1.5px solid var(--line);border-radius:22px;background:transparent;padding:4px 16px;margin:6px 0 10px}
 .qs{columns:2 240px;padding:0;margin:0;list-style:none}.qs li{break-inside:avoid;padding:3px 0}
 #lock{background:var(--band);color:var(--onband)}
@@ -124,11 +125,12 @@ header button[aria-pressed=true]{background:var(--onband);color:var(--band);bord
   <label for="uname">What should I call you?</label><input id="uname" maxlength="40" autocomplete="off" placeholder="Your name">
   <label class="sw" id="speakRow" hidden><input type="checkbox" id="speak"><span>Read replies aloud, using your device's voice.</span></label>
   <h3>Privacy</h3>
-  <p>Your memory stays in this browser. Each message, with your recent chat, goes only to the AI you picked, under your own account there. Free AI services may keep it or train on it, so check their privacy settings. Emails, phone, card, PAN and long numbers are masked first; names are not. If you tell me your name, it is sent too. Mic uses your browser's speech service, which may send your voice to its maker.</p>
+  <p>Your memory stays in this browser, unless you turn on sync below. Each message, with your recent chat, goes only to the AI you picked, under your own account there. Free AI services may keep it or train on it, so check their privacy settings. Emails, phone, card, PAN and long numbers are masked first; names are not. If you tell me your name, it is sent too. Mic uses your browser's speech service, which may send your voice to its maker.</p>
   <label class="sw"><input type="checkbox" id="share"><span>Let the AI see my past pattern on a topic. Off: only this phone compares it.</span></label>
   <label class="sw"><input type="checkbox" id="keepChat"><span>Keep chat text in memory. Off: only topics and results are saved.</span></label>
   <div class="row" style="margin-top:10px"><button id="lockBtn">Set a passcode</button><button id="backup">Save backup</button><button id="restoreBtn">Restore backup</button><button id="wipe">Erase everything</button></div>
   <input type="file" id="restore" hidden accept=".json,application/json"><p class="small" id="memMsg" role="status"></p>
+  <div id="syncBox"><h3>Sync between devices</h3><div id="syncIn"></div><p class="small" id="syncMsg" role="status"></p></div>
   <h3>The 17 quotients I weigh</h3><ul class="qs" id="qs"></ul>
 </div></section>
 <section class="sheet" id="aiS" hidden role="dialog" aria-label="AI"><div class="in">
@@ -154,7 +156,7 @@ const WH=[['w','Wealth'],['h','Health'],['p','Peace'],['j','Joy']];
 const MOT=['FOMO','Fear','Pressure','Tip','Greed','Curiosity','Overload','Care','Planned'];
 const Q=[['IQ','logic'],['EQ','emotion'],['FQ','money and favour'],['PQ','peace'],['MQ','morals'],['CQ','creativity'],['AQ','adaptability'],['SoQ','social'],['SpQ','spirit'],['LQ','love and family'],['RQ','resilience'],['XQ','execution'],['DQ','digital safety'],['HQ','body, sleep, energy (new)'],['TQ','timing (new)'],['RkQ','risk: worst case (new)'],['TrQ','trust: how solid the source is (new)']];
 const VER={act:'Act',wait:'Wait',learn:'Learn only'};
-const fresh=()=>({chat:[],items:[],share:false,keepChat:true,peace:false,keys:{},first:'',how:'auto',pend:null,name:'',speak:false,speed:{}});
+const fresh=()=>({chat:[],items:[],share:false,keepChat:true,peace:false,keys:{},first:'',how:'auto',pend:null,name:'',speak:false,speed:{},mt:{},gone:{},sync:null});
 const HOSTED=!!window.claude;
 let S=fresh(), key=null, salt=null, mode=window.claude?'quick':'compare', busy=null, chain=Promise.resolve(), lockMode='';
 
@@ -175,7 +177,7 @@ async function derive(p,s){const k=await crypto.subtle.importKey('raw',new TextE
 async function seal(){const iv=crypto.getRandomValues(new Uint8Array(12)), d={...S,chat:S.keepChat?S.chat.slice(-80):[],items:S.items.slice(-1000)};
   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(d)));
   return JSON.stringify({v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct)})}
-function save(){$('save').hidden=!!key||!(S.items.length||ready().length);if(!key)return chain;
+function save(quiet){stamp();if(!quiet)syncSoon();$('save').hidden=!!key||!(S.items.length||ready().length);if(!key)return chain;
   return chain=chain.then(async()=>{if(key)localStorage.setItem(KEY,await seal())}).catch(()=>{$('save').hidden=false;$('save').firstChild.textContent="This browser wouldn't save. Use Save backup in Memory."})}
 async function open(txt,p){const o=JSON.parse(txt), s=un(o.salt), k=await derive(p,s);
   const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(o.iv)},k,un(o.ct));
@@ -197,12 +199,61 @@ $('lockForm').onsubmit=async e=>{e.preventDefault();const p=$('pass').value,er=t
   $('lockGo').disabled=true;er('Working...');
   try{if(lockMode==='new'){const s=crypto.getRandomValues(new Uint8Array(16)),k=await derive(p,s);await chain;key=k;salt=s;await save()}
     else{await open(pending||stored(),p);pending=null;if(lockMode==='restore')await save()}
-    $('pass').value=$('pass2').value='';$('lock').hidden=true;er('');render();S.pend?begin(S.pend.t,S.pend.md,S.pend.got):checkIn()}
+    $('pass').value=$('pass2').value='';$('lock').hidden=true;er('');render();if(!$('mem').hidden)mem();if(lockMode==='restore'&&S.sync)S.sync.h='';syncSoon(300);S.pend?begin(S.pend.t,S.pend.md,S.pend.got):checkIn()}
   catch{er(lockMode==='new'?"This browser can't encrypt here.":'That passcode did not open it.')}
   $('lockGo').disabled=false};
 async function lockNow(){if(!key)return;window.speechSynthesis?.cancel();busy?.abort();await save();key=null;S=fresh();$('mem').hidden=$('aiS').hidden=true;render();showLock('open')}
+document.addEventListener('visibilitychange',()=>syncSoon(document.hidden?0:300));addEventListener('online',()=>syncSoon(300));setInterval(()=>{if(!document.hidden)syncSoon(0)},6e4);
 let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(key&&away&&Date.now()-away>(S.pend?9e5:3e5))lockNow()});
 function wipeAll(){busy?.abort();key=null;salt=null;S=fresh();chain=chain.then(()=>{try{localStorage.removeItem(KEY)}catch{}});try{localStorage.removeItem(KEY)}catch{}render()}
+
+/* sync: notes what changed and when, so two devices can be merged */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let shadow={};
+const bare=x=>{const{u,...o}=x;if(/^Checking/.test(o.agree||''))o.agree='';return JSON.stringify(Object.fromEntries(Object.entries(o).filter(([,v])=>v!==undefined).sort(([a],[b])=>a<b?-1:1)))};
+const cfg=()=>({name:S.name,share:S.share,keepChat:S.keepChat,...Object.fromEntries(Object.keys(PROV).map(p=>['key:'+p,S.keys[p]||null]))});
+function stamp(){const now=Date.now(),first=shadow.S!==S,next={S,cfg:{}},base=fresh();
+  for(const[list,id]of[['items','id'],['chat','k']]){const old=first?null:shadow[list],m=next[list]=new Map();
+    S[list].forEach((x,i)=>{if(id==='k'&&!x.k){x.k='c'+uid();x.at??=first?now-(S.chat.length-i)*1e3:now}const j=bare(x);if(!x.u||old&&old.get(x[id])!==j)x.u=first?x.at||now:now;m.set(x[id],j)});
+    if(old)for(const k of old.keys())if(!m.has(k))S.gone[k]=now}
+  for(const[k,v]of Object.entries(cfg())){const j=next.cfg[k]=JSON.stringify(v);if(first){if(!S.mt[k]&&j!==JSON.stringify(base[k]??null))S.mt[k]=1}else if(shadow.cfg[k]!==j)S.mt[k]=now}
+  shadow=next}
+const byTime=(a,b)=>a.at-b.at||((a.id||a.k)<(b.id||b.k)?-1:1);
+function payload(){const pub=l=>[...l].sort(byTime).map(x=>({...JSON.parse(bare(x)),u:x.u})),c=cfg();
+  return JSON.stringify({v:1,set:Object.fromEntries(Object.keys(c).sort().map(k=>[k,[c[k],S.mt[k]||0]])),items:pub(S.items).slice(-1000),chat:S.keepChat?pub(S.chat).slice(-80):[],gone:Object.fromEntries(Object.entries(S.gone).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).slice(0,3000))})}
+function blend(d){stamp();const before=payload(),cur=cfg();
+  for(const[k,t]of Object.entries(d.gone||{}))if(!(S.gone[k]>=t))S.gone[k]=t;
+  for(const[k,[v,t]]of Object.entries(d.set||{})){const mine=S.mt[k]||0;if(!(k in cur)||t<mine||t===mine&&JSON.stringify(v)<=JSON.stringify(cur[k]))continue;S.mt[k]=t;if(k.startsWith('key:')){const p=k.slice(4);if(v)S.keys[p]=v;else delete S.keys[p]}else S[k]=v}
+  for(const[list,id]of[['items','id'],['chat','k']]){if(list==='chat'&&!S.keepChat)continue;const mine=new Map(S[list].map(x=>[x[id],x]));
+    for(const x of d[list]||[]){const o=mine.get(x[id]);if(!o)S[list].push({...x});else if(x.u>o.u||x.u===o.u&&bare(x)>bare(o)){for(const k in o)delete o[k];Object.assign(o,x)}}
+    S[list]=S[list].filter(x=>!S.gone[x[id]]).sort(byTime)}
+  shadow={};stamp();return payload()!==before}
+/* one secret makes both the storage code and the scrambling key; Cloudflare only ever gets the first */
+const CLOUD='https://fren-ly-sync.jeryjosep.workers.dev', url64=b=>b64(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''), unurl=t=>un(t.replace(/-/g,'+').replace(/_/g,'/'));
+async function secrets(root){const k=await crypto.subtle.importKey('raw',unurl(root),'HKDF',false,['deriveBits','deriveKey']),h=i=>({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:new TextEncoder().encode(i)});
+  return{code:url64(await crypto.subtle.deriveBits(h('frenly storage code'),k,256)),lock:await crypto.subtle.deriveKey(h('frenly data key'),k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}}
+async function cloud(y,k,method,q,body){let r;try{r=await fetch(y.url+'/v1'+q,{method,cache:'no-store',headers:{Authorization:'Bearer '+k.code,...(body?{'Content-Type':'application/json'}:{})},body})}catch{throw{code:'net'}}
+  if(r.status===204)return null;const j=await r.json().catch(()=>({}));if(r.status!==409&&!r.ok)throw{code:j.error||'http'};return{...j,clash:r.status===409}}
+const unlockBox=async(k,t)=>{const[iv,ct]=t.split('.');try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(iv)},k.lock,un(ct))))}catch{throw{code:'other'}}};
+const digest=async t=>url64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
+const TROUBLE={net:"I can't reach your Cloudflare storage. Check the internet, and that the Worker is named fren-ly-sync.",code:'That code does not match the SYNC_CODE saved in Cloudflare. Copy it again.','no-db':'The Worker has no database yet. Add the D1 binding named DB.','no-code':'The Worker has no secret yet. Add SYNC_CODE.',other:'That storage holds a copy made with a different link code. Join with the link code from your other device.','too-big':'Your memory is too large to sync. Forget a few topics.'};
+let syncing=false,syncT=0,syncMsg='';
+function syncSoon(ms=3000){if(!S.sync||!key||HOSTED)return;clearTimeout(syncT);syncT=setTimeout(syncNow,ms)}
+async function syncNow(){if(!S.sync||!key||HOSTED)return false;if(syncing||busy){syncSoon(4000);return false}
+  syncing=true;const st=S,y=S.sync,gone=()=>S!==st||S.sync!==y||!key;let ok=false;
+  try{const k=await secrets(y.root);let got=await cloud(y,k,'GET','?rev='+(y.rev||0));
+    for(let i=0;i<6;i++){if(gone())return false;if(busy){syncSoon(4000);return false}
+      if(got){y.rev=got.rev;if(got.data){const d=await unlockBox(k,got.data);if(gone())return false;if(busy){y.rev=0;syncSoon(4000);return false}
+          if(blend(d)){const b=$('scroll'),end=nearEnd(),pos=b.scrollTop;render();if(!end)b.scrollTop=pos;if(!$('mem').hidden)mem()}}}
+      stamp();const text=payload(),h=await digest(text);if(h===y.h&&(!got||got.rev)){ok=true;break}
+      if(got?.data&&await digest(JSON.stringify(await unlockBox(k,got.data)))===h){y.h=h;ok=true;break}
+      const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k.lock,new TextEncoder().encode(text));if(gone())return false;
+      const put=await cloud(y,k,'PUT','',JSON.stringify({base:y.rev||0,data:b64(iv)+'.'+b64(ct)}));if(gone())return false;
+      if(!put.clash){y.rev=put.rev;y.h=h;ok=true;break}got=put}
+    if(ok){y.at=Date.now();syncMsg=''}save(true)}
+  catch(e){syncMsg=TROUBLE[e?.code]||'Sync did not work this time. I will try again.'}
+  finally{syncing=false;if(!gone())syncUI()}
+  return ok}
 
 /* own brain: rules the AI cannot overrule */
 const past=(t,ex)=>S.items.filter(i=>i.topic===t&&i!==ex&&(!ex||i.at<ex.at));
@@ -222,7 +273,7 @@ ${it.rule?`<p class="rule">${esc(it.rule)}</p>`:''}<details${open?' open':''}><s
 <p>Did this help?</p><div class="row"><button data-o="yes" aria-pressed="${it.out==='yes'}">Helped</button><button data-o="no" aria-pressed="${it.out==='no'}">Not helped</button></div></details></div>`}
 const src=a=>a?.length?`<div class="src">${a.filter(s=>/^https?:\/\//.test(s.url)).slice(0,5).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title||s.url)}</a>`).join('')}</div>`:'';
 function line(m){const it=m.id&&S.items.find(i=>i.id===m.id);return `<div class="m"><div class="b ${m.me?'me':'it'}">${esc(m.t)}</div>${src(m.src)}${it?card(it):''}${m.cmp?`<details class="cmp"><summary>What each AI said</summary>${m.cmp.map(c=>`<h3>${esc(c.by)}${c.v?': '+esc(c.v):''}</h3><p>${esc(c.t)}</p>`).join('')}</details>`:''}</div>`}
-function render(){$('hi').textContent=S.name?`${S.name}, what's on your mind?`:"What's on your mind?";$('hello').hidden=S.chat.length>0;$('log').innerHTML=S.chat.map(line).join('');$('peace').setAttribute('aria-pressed',S.peace);setMode(mode);$('save').hidden=!!key||!S.items.length;down()}
+function render(){stamp();$('hi').textContent=S.name?`${S.name}, what's on your mind?`:"What's on your mind?";$('hello').hidden=S.chat.length>0;$('log').innerHTML=S.chat.map(line).join('');$('peace').setAttribute('aria-pressed',S.peace);setMode(mode);$('save').hidden=!!key||!S.items.length;down()}
 const patch=m=>{const i=S.chat.indexOf(m),e=$('log').querySelectorAll('.m')[i];if(e)e.outerHTML=line(m)};
 const nearEnd=()=>{const b=$('scroll');return b.scrollHeight-b.scrollTop-b.clientHeight<140};
 const down=()=>{$('scroll').scrollTop=S.chat.length?$('scroll').scrollHeight:0};
@@ -358,7 +409,7 @@ async function run(t,md,got=[]){const deep=md==='deep',multi=md==='compare',st=S
     const m=meta(out),msg={t:cut(out)||'I lost my words there. Say that again?',src:sources,cmp:r.cmp};let fresh1=null;
     if(m&&VER[m.verdict]&&norm(m.topic)&&!S.peace){const ok=v=>/^(good|mixed|bad)$/.test(v)?v:'na';
       const now=Date.now(),top=norm(m.topic),old=S.items.findLast(i=>i.topic===top&&now-(i.seen||i.at)<27e5),was=old?.verdict;
-      const it=old||{id:'i'+now.toString(36),at:now,topic:top,motive:'Curiosity',out:''};it.seen=now;if(!it.mine&&MOT.includes(m.motive))it.motive=m.motive;
+      const it=old||{id:'i'+uid(),at:now,topic:top,motive:'Curiosity',out:''};it.seen=now;if(!it.mine&&MOT.includes(m.motive))it.motive=m.motive;
       Object.assign(it,{favour:String(m.favour||'').slice(0,140),unsaid:String(m.unsaid||'').slice(0,160),r:{w:ok(m.w),h:ok(m.h),p:ok(m.p),j:ok(m.j)},ai:m.verdict,agree:'',top:(Array.isArray(m.top)?m.top:[]).slice(0,2).map(String),rush:/urgent|fast\b|hurry|\bnow\b|1 hour|one hour|today only|ippo|vegam|jaldi/i.test(t)});
       judge(it);if(!old)S.items.push(it);
       /* same topic, same verdict: keep talking, no second card */
@@ -395,8 +446,8 @@ $('speak').onchange=e=>{S.speak=e.target.checked;save();S.speak?speak('Okay, I w
 function mem(){const wk=S.items.filter(i=>Date.now()-i.at<6048e5);
   $('week').innerHTML=wk.length?WH.map(([k,n])=>{const a=wk.filter(i=>i.r[k]!=='na'),v=a.length?Math.round(a.reduce((s,i)=>s+({good:1,mixed:.5}[i.r[k]]||0),0)/a.length*100):null;return `<div class="bar"><span>${n}</span><i><b style="width:${v??0}%"></b></i><span>${v===null?'no data':v+'%'}</span></div>`}).join('')+`<p class="small">How well the things you considered scored, from ${wk.length} check${wk.length>1?'s':''}.${(f=>f.length?' Top FOMO: '+esc(f.map(x=>x[0]).join(', '))+'.':'')(count(wk.filter(i=>i.motive==='FOMO'),i=>i.topic).slice(0,3))}</p>`:'<p>No checks this week. Ask me about something you want to do.</p>';
   $('topics').innerHTML=count(S.items,i=>i.topic).map(([k,n])=>{const o=past(k);return `<div class="t"><div><b>${esc(k)}</b>, ${n} time${n>1?'s':''}<br><span class="small">${esc(count(o,i=>i.motive).map(([m,c])=>m+' '+c).join(', '))}. Helped ${o.filter(i=>i.out==='yes').length}, not helped ${o.filter(i=>i.out==='no').length}</span></div><button data-f="${esc(k)}">Forget</button></div>`}).join('')||'<p>Nothing saved yet.</p>';
-  $('uname').value=S.name;$('speak').checked=S.speak;$('share').checked=S.share;$('keepChat').checked=S.keepChat;$('lockBtn').textContent=key?'Lock now':'Set a passcode'}
-$('openMem').onclick=()=>{mem();$('memMsg').textContent='';$('mem').hidden=false;$('closeMem').focus()};
+  syncUI();if(document.activeElement!==$('uname'))$('uname').value=S.name;$('speak').checked=S.speak;$('share').checked=S.share;$('keepChat').checked=S.keepChat;$('lockBtn').textContent=key?'Lock now':'Set a passcode'}
+$('openMem').onclick=()=>{if(S.sync)syncMsg='';mem();$('memMsg').textContent='';$('mem').hidden=false;$('closeMem').focus()};
 $('closeMem').onclick=()=>{$('mem').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('mem').hidden=true;if(!$('aiS').hidden)closeAI()}});
 $('topics').onclick=e=>{const k=e.target.dataset?.f;if(!k)return;forget(i=>i.topic===k,m=>m.t.toLowerCase().includes(k));save();mem();render()};
@@ -406,7 +457,33 @@ $('backup').onclick=async()=>{const say=t=>$('memMsg').textContent=t;if(!key)ret
   try{const data=await seal(),d=await window.claude?.use?.('downloads');if(d){await d.save({filename:'frenly-backup.json',data});say('Encrypted backup saved.')}else if(!HOSTED){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='frenly-backup.json';a.click();say('Encrypted backup saved.')}else{await navigator.clipboard.writeText(data);say('Encrypted backup copied. Paste it into a note.')}}catch{say('The backup was not saved.')}};
 $('restoreBtn').onclick=()=>$('restore').click();
 $('restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=await f.text();try{const o=JSON.parse(t);if(!o.salt||!o.iv||!o.ct)throw 0;pending=t;$('mem').hidden=true;showLock('restore')}catch{$('memMsg').textContent="That file isn't a Fren-ly backup."}};
-let w=0;$('wipe').onclick=()=>{if(!w){w=1;$('wipe').textContent='Tap again to erase';setTimeout(()=>{w=0;$('wipe').textContent='Erase everything'},4000);return}w=0;$('wipe').textContent='Erase everything';wipeAll();mem();$('memMsg').textContent='Erased from this browser.'};
+let w=0;$('wipe').onclick=()=>{if(!w){w=1;$('wipe').textContent='Tap again to erase';setTimeout(()=>{w=0;$('wipe').textContent='Erase everything'},4000);return}w=0;$('wipe').textContent='Erase everything';wipeAll();mem();$('memMsg').textContent='Erased from this browser. A synced cloud copy, if any, is still there.'};
+
+/* sync controls */
+let joinOpen=false;
+function syncUI(){$('syncBox').hidden=HOSTED;if(HOSTED)return;const y=S.sync,n=S.syncNew;$('syncMsg').textContent=syncMsg;
+  if(document.activeElement?.closest?.('#syncIn')?.contains($('linkIn')))return;
+  $('syncIn').innerHTML=y?`<p>On. ${y.at?'Last synced '+esc(new Date(y.at).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'.':''} Memory, chats and AI keys are scrambled on this device before they go to your Cloudflare.</p><div class="row"><button data-y="now">Sync now</button><button data-y="link">Copy link code</button><button data-y="stop">Stop on this device</button><button data-y="del">Delete cloud copy</button></div><p class="small">The link code opens everything. Use it on your other device and keep it in a password app, nowhere else.</p>`
+    :!key?'<p>Set a passcode first. Then your devices can share one memory through your own Cloudflare.</p>'
+    :n?`<ol><li>In Cloudflare, make the Worker <b>fren-ly-sync</b> with its database. <a href="https://github.com/Fren-ly/Fren-ly.github.io/blob/main/cloudflare/SETUP.md" target="_blank" rel="noopener noreferrer">Steps</a></li><li><button data-y="code">Copy SYNC_CODE</button> and save it there as a secret.</li><li><button data-y="connect" class="main">Connect</button> <button data-y="cancel">Cancel</button></li></ol>`
+    :joinOpen?'<label for="linkIn">Link code from your other device</label><input type="password" id="linkIn" autocomplete="off" placeholder="frenly-..."><div class="row"><button data-y="join" class="main">Join</button><button data-y="cancel">Cancel</button></div>'
+    :'<p>Keep your phone and computer in step through your own Cloudflare. Set it up on one device, then join from the other.</p><div class="row"><button data-y="new">Set up here</button><button data-y="have">Join another device</button></div>'}
+const clip=async(t,m)=>{try{await navigator.clipboard.writeText(t);syncMsg=m}catch{syncMsg='Copy was blocked by the browser. Try again.'}};
+async function link(root){S.sync={url:CLOUD,root,rev:0,h:'',at:0};syncMsg='Connecting...';syncUI();const y=S.sync;for(let i=0;i<20&&syncing;i++)await new Promise(r=>setTimeout(r,300));const ok=await syncNow();
+  if(ok){S.syncNew='';joinOpen=false;syncMsg='Connected.'}else if(S.sync===y){S.sync=null;syncMsg||='That did not finish. Try again.'}save(true);mem()}
+let sureDel=0;
+$('syncIn').onclick=async e=>{const a=e.target.dataset?.y;if(!a)return;
+  if(a==='new'){S.syncNew=url64(crypto.getRandomValues(new Uint8Array(32)));syncMsg='';save(true)}
+  else if(a==='have'){joinOpen=true;syncMsg=''}
+  else if(a==='cancel'){S.syncNew='';joinOpen=false;syncMsg='';document.activeElement?.blur();save(true)}
+  else if(a==='code')await clip((await secrets(S.syncNew)).code,'SYNC_CODE copied. Paste it in Cloudflare.');
+  else if(a==='link')await clip('frenly-'+S.sync.root,'Link code copied.');
+  else if(a==='connect')return link(S.syncNew);
+  else if(a==='join'){const m=$('linkIn').value.trim().match(/^frenly-([\w-]{43})$/);if(!m){$('syncMsg').textContent='That is not a full link code. Copy it again from your other device.';return}document.activeElement?.blur();return link(m[1])}
+  else if(a==='now'){syncMsg='Syncing...';syncUI();if(await syncNow())syncMsg='Up to date.'}
+  else if(a==='stop'){S.sync=null;syncMsg='Stopped here. Your memory stays on this device.';save(true)}
+  else if(a==='del'){if(!sureDel){sureDel=1;e.target.textContent='Tap again to delete';setTimeout(()=>{sureDel=0;syncUI()},4000);return}sureDel=0;try{await cloud(S.sync,await secrets(S.sync.root),'DELETE','');S.sync=null;syncMsg='Cloud copy deleted, and sync stopped here. Stop it on your other device too, or it will upload again.';save(true)}catch(x){syncMsg=TROUBLE[x?.code]||'It was not deleted. Try again.'}}
+  syncUI()};
 
 /* AI sheet */
 function aiSheet(){const a=S.how==='auto'&&!HOSTED;$('viaP').setAttribute('aria-pressed',!a);$('viaA').setAttribute('aria-pressed',a);$('viaA').disabled=HOSTED;

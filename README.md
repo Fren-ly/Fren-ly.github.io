@@ -10,7 +10,7 @@ Fren-ly is for personal use. The app is one file, `index.html`. Sync is optional
 
 1. In this repository, open **Settings > Pages** and publish from the main branch.
 2. Open the site and set a passcode in **Memory**.
-3. Tap **AI**, get a free key from Groq, Gemini or OpenRouter, and connect it in the app.
+3. Tap **Keys**, get a free key from Groq, Gemini or OpenRouter, and connect it in the app.
 
 Never put a key, passcode or backup file in this repository.
 
@@ -24,12 +24,13 @@ Status: **Built** is in `index.html` now. **Partly** has a gap, noted beside it.
 |---|---|---|
 | C1 | Talk like a close friend: short, warm, honest, never the same template | Built |
 | C2 | Reply in the user's language: English, Tamil, Malayalam, Manglish, Tanglish, Hinglish, Hindi | Built |
-| C3 | Quick: a short reply with no search | Built |
-| C4 | Deep: check live sources first and show them | Partly: depends on the connected AI's free search |
+| C3 | One text box, no modes; replies match the length and depth the moment needs | Built |
+| C4 | Look up live facts by itself for prices, news and similar, and give up after 4.5 seconds | Built |
 | C5 | Peace mode: soft, short replies with no checks or follow-ups | Built |
 | C6 | Use the user's name, if given | Built |
-| C7 | Mic: speak instead of typing, in browsers that support it | Partly: tuned for Indian English and mixed speech |
+| C7 | Mic: speak and it sends by itself, in browsers that support it | Built |
 | C8 | Speak: read replies aloud, off by default | Built |
+| C11 | Send a new message while a reply is still arriving | Built |
 | C9 | Keep a conversation going: answer first, no repeated warnings, no new card for the same topic and verdict | Built |
 | C10 | Disagree when needed, and never invent facts | Partly: instructed, but an AI can still be wrong |
 
@@ -73,12 +74,11 @@ The app applies these itself. The AI cannot overrule them. "Act" becomes "Wait" 
 | ID | Requirement | Status |
 |---|---|---|
 | A1 | Use free AI services, not paid Claude access | Built |
-| A2 | Reply from whichever AI answers quickest, word by word, with no copying by hand | Built |
+| A2 | Pick the quickest AI automatically for every reply and show words as they arrive; the user never chooses or pastes answers | Built |
 | A3 | For a real decision, check with up to two more AIs in the background; the majority verdict wins, and a split goes to the careful side | Built |
-| A4 | Move to another model or service when a free limit runs out | Built |
+| A4 | Bring in another AI within about 2 seconds if the first is slow or at its limit; paid keys are only a backup | Built |
 | A7 | Add, change or remove each AI's key inside the app; an old key stays until its replacement works | Built |
 | A5 | Show what each AI said | Built |
-| A6 | ChatGPT, Grok and DeepSeek answer automatically | Partly: their keys need paid credit; by hand is free |
 
 ### 6. Privacy
 

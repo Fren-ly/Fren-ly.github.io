@@ -26,6 +26,7 @@ button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--bad);outline-offset:2px}
 [hidden]{display:none!important}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.go{display:inline-block;background:var(--me);color:var(--onme);font-weight:600;font-size:18px;text-decoration:none;border-radius:28px;padding:14px 26px}
 .small{font-size:14px;color:var(--soft)}
 .petal{stroke:var(--ink);stroke-width:1.5;fill:none}.petal.good{fill:var(--good)}.petal.mixed{fill:var(--mix)}.petal.bad{fill:var(--bad)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -79,7 +80,7 @@ header button[aria-pressed=true]{background:var(--onband);color:var(--band);bord
     <svg id="big" viewBox="0 0 330 250" role="img" aria-label="A flower with four petals: Wealth, Health, Peace and Joy"></svg>
     <h2 id="hi">What's on your mind?</h2>
     <p>Talk in any language. I'll check why, who gains, and whether all four petals hold.</p>
-    <div class="row" id="starters"></div>
+    <a class="go" href="https://fren-ly.github.io/" target="_blank" rel="noopener noreferrer" hidden>Open the working Fren-ly</a><div class="row" id="starters"></div>
   </section>
   <div id="log" aria-live="polite"></div>
 </main>
@@ -141,7 +142,7 @@ header button[aria-pressed=true]{background:var(--onband);color:var(--band);bord
 </div></section>
 <section class="sheet" id="aiS" hidden role="dialog" aria-label="AI"><div class="in">
   <div class="row"><h2>Your AI keys</h2><button id="closeAI">Close</button></div>
-  <p id="viaT"></p>
+  <p id="viaT"></p><a class="go" href="https://fren-ly.github.io/" target="_blank" rel="noopener noreferrer" hidden>Open the working Fren-ly</a>
     <div id="many"><label for="allKeys"><b>Add or update keys</b></label><p class="small">Paste one key or several together. Each goes to the right AI, and a new key replaces the old one.</p><div class="row"><input type="text" class="hid" id="allKeys" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="Paste keys here"><button id="pasteAll">Paste</button><button id="addAll">Save keys</button></div></div>
   <p id="aiMsg" role="status"></p>
   <div class="row"><button id="testAll">Test all keys</button><button id="lockKeys">Set a passcode to keep keys</button></div>
@@ -487,7 +488,7 @@ $('syncIn').onclick=async e=>{const a=e.target.dataset?.y;if(!a)return;
 
 /* AI sheet */
 function aiSheet(){
-  $('viaT').textContent=HOSTED?'This copy cannot reach your AIs. Use Fren-ly on your own site.':ready().length?'All set. Fren-ly picks the quickest AI for every reply and double-checks real decisions with others. You never have to choose.':'One-time setup: get a free Groq key, paste it here, then just talk. Add Gemini or OpenRouter later for backup.';
+  $('viaT').textContent=HOSTED?'This is only the preview inside Claude, so keys do not work here. Open Fren-ly on your own website, in Safari, and add them there.':ready().length?'All set. Fren-ly picks the quickest AI for every reply and double-checks real decisions with others. You never have to choose.':'One-time setup: get a free Groq key, paste it here, then just talk. Add Gemini or OpenRouter later for backup.';
   $('many').hidden=HOSTED;
   const n=ready().length;$('testAll').hidden=HOSTED||!n;$('lockKeys').hidden=HOSTED||!n||!!key;
   $('keys').innerHTML=HOSTED?'':Object.entries(PROV).sort(([a],[b])=>(b==='groq')-(a==='groq')).map(([p,v])=>{const c=S.keys[p],w=c&&health[p];return `<div class="pv" data-p="${p}"><div class="top"><b>${v.n}</b><span class="st${w&&w!=='Working'?' no':''}">${c?w||'Saved':''}</span></div><p class="small">${v.note} <a href="${v.url}" target="_blank" rel="noopener noreferrer">Get a key</a></p><div class="row"><input type="text" class="hid" id="key-${p}" aria-label="${v.n} key" placeholder="${c?'Saved key ends in '+esc(c.k.slice(-4)):'No key yet'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true"><button data-a="paste">Paste</button><button data-a="on">${c?'Update':'Save'}</button>${c?'<button data-a="test">Test</button><button data-a="off">Remove</button>':''}</div></div>`}).join('')}
@@ -522,6 +523,8 @@ $('keys').onclick=async e=>{const a=e.target.dataset?.a;if(!a)return;const box=e
 /* iPhone: keep the typing box above the keyboard */
 const vv=window.visualViewport;
 if(vv&&!HOSTED){const fit=()=>{if(vv.scale>1.05)return;const end=nearEnd();document.documentElement.style.setProperty('--h',vv.height+'px');document.body.style.top=vv.offsetTop+'px';document.documentElement.classList.toggle('kb',vv.height<innerHeight*.78);if(end&&S.chat.length)down()};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
+
+if(HOSTED){document.querySelectorAll('.go').forEach(a=>a.hidden=false);$('starters').hidden=true;$('form').hidden=true;$('hello').querySelector('p').textContent='This is only a preview. Chat and keys work on your own website.'}
 
 /* start */
 const hot=window.claude?.hot;

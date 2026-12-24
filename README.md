@@ -30,7 +30,8 @@ Status: **Built** is in `index.html` now. **Partly** has a gap, noted beside it.
 | C6 | Use the user's name, if given | Built |
 | C7 | Mic: speak instead of typing, in browsers that support it | Partly: tuned for Indian English and mixed speech |
 | C8 | Speak: read replies aloud, off by default | Built |
-| C9 | Disagree when needed, and never invent facts | Partly: instructed, but an AI can still be wrong |
+| C9 | Keep a conversation going: answer first, no repeated warnings, no new card for the same topic and verdict | Built |
+| C10 | Disagree when needed, and never invent facts | Partly: instructed, but an AI can still be wrong |
 
 ### 2. Investigation
 
@@ -72,8 +73,8 @@ The app applies these itself. The AI cannot overrule them. "Act" becomes "Wait" 
 | ID | Requirement | Status |
 |---|---|---|
 | A1 | Use free AI services, not paid Claude access | Built |
-| A2 | Ask several AI models at once and give one best answer, with no copying by hand | Built |
-| A3 | If combining fails, take the majority verdict; a tie goes to the more careful one | Built |
+| A2 | Reply from whichever AI answers quickest, word by word, with no copying by hand | Built |
+| A3 | For a real decision, check with up to two more AIs in the background; the majority verdict wins, and a split goes to the careful side | Built |
 | A4 | Move to another model or service when a free limit runs out | Built |
 | A5 | Show what each AI said | Built |
 | A6 | ChatGPT, Grok and DeepSeek answer automatically | Partly: their keys need paid credit; by hand is free |

@@ -76,6 +76,7 @@ The app applies these itself. The AI cannot overrule them. "Act" becomes "Wait" 
 | A2 | Reply from whichever AI answers quickest, word by word, with no copying by hand | Built |
 | A3 | For a real decision, check with up to two more AIs in the background; the majority verdict wins, and a split goes to the careful side | Built |
 | A4 | Move to another model or service when a free limit runs out | Built |
+| A7 | Add, change or remove each AI's key inside the app; an old key stays until its replacement works | Built |
 | A5 | Show what each AI said | Built |
 | A6 | ChatGPT, Grok and DeepSeek answer automatically | Partly: their keys need paid credit; by hand is free |
 
@@ -84,7 +85,7 @@ The app applies these itself. The AI cannot overrule them. "Act" becomes "Wait" 
 | ID | Requirement | Status |
 |---|---|---|
 | P1 | Keep memory and keys only in the user's browser, encrypted with a passcode | Built |
-| P2 | Mask emails, PAN, UPI IDs and long numbers before sending | Built |
+| P2 | Mask emails, PAN, UPI IDs, long numbers and API keys before sending | Built |
 | P3 | Mask names | Later |
 | P4 | Send past patterns to an AI only if the user turns it on | Built |
 | P5 | Lock after 5 minutes in the background | Built |

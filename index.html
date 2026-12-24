@@ -106,6 +106,8 @@ header button[aria-pressed=true]{background:var(--onband);color:var(--band);bord
 .bar i{height:18px;border-radius:9px;background:var(--card);overflow:hidden;display:block}.bar b{display:block;height:100%;background:var(--good)}
 .t{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--line)}.t div{flex:1;overflow-wrap:anywhere}
 .sheet label.sw{display:flex;gap:12px;align-items:flex-start;padding:6px 0}.sw input{width:24px;height:24px;flex:none;accent-color:var(--bad)}
+#many{background:var(--card);border-radius:18px;padding:14px 16px;margin:12px 0 4px}#many p{margin:2px 0 8px}
+#many input,.pv input{flex:1 1 180px}#many input{min-height:44px;border:1.5px solid var(--line);border-radius:22px;background:var(--bg);padding:4px 16px}
 .pv{padding:14px 0;border-bottom:1.5px solid var(--line)}.pv p{margin:2px 0 8px}.pv a{color:inherit}.pv input,.pv select{flex:1 1 180px;min-height:44px;border:1.5px solid var(--line);border-radius:22px;background:var(--bg);padding:4px 16px;max-width:100%}
 #uname{display:block;width:100%;max-width:340px;min-height:44px;border:1.5px solid var(--line);border-radius:22px;background:transparent;padding:4px 16px;margin:6px 0 10px}
 .qs{columns:2 240px;padding:0;margin:0;list-style:none}.qs li{break-inside:avoid;padding:3px 0}
@@ -133,6 +135,7 @@ header button[aria-pressed=true]{background:var(--onband);color:var(--band);bord
   <div class="row"><h2>Who answers</h2><button id="closeAI">Close</button></div>
   <div class="row" style="margin-top:14px"><button id="viaA">Automatic</button><button id="viaP">Paste by hand</button></div>
   <p id="viaT"></p>
+  <div id="many"><label for="allKeys"><b>Paste one or more keys</b></label><p class="small">Fren-ly works out which AI each belongs to and checks it. Pasting a new key replaces the old one.</p><div class="row"><input type="password" id="allKeys" autocomplete="off" placeholder="Paste keys here"><button id="addAll">Add keys</button></div></div>
   <div id="keys"></div><p class="small" id="aiMsg" role="status"></p>
 </div></section>
 <section class="sheet" id="lock" hidden role="dialog" aria-label="Passcode"><form class="in" id="lockForm">
@@ -229,7 +232,7 @@ $('compare').onclick=()=>setMode('compare');
 $('quick').onclick=()=>setMode('quick');$('deep').onclick=()=>setMode('deep');
 
 /* asking */
-const mask=t=>t.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g,'[email]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi,'[PAN]').replace(/\+?\d(?:[ -]?\d){9,}/g,'[number]').replace(/[\w.-]+@[a-z]{3,}\b/gi,'[UPI id]');
+const mask=t=>t.replace(/(?:sk-|gsk_|xai-|AIza|AQ\.|ghp_|github_pat_)[\w.-]{16,}/g,'[key]').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g,'[email]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi,'[PAN]').replace(/\+?\d(?:[ -]?\d){9,}/g,'[number]').replace(/[\w.-]+@[a-z]{3,}\b/gi,'[UPI id]');
 const RULES=`You are Fren-ly, the user's warm, honest, private companion for decisions. You are an AI and say so if asked.
 VOICE: talk like a good friend: short, natural, a little humour. Never use stock openers, numbered lists or the same shape twice. Reply in the user's own language and script (English, Tamil, Malayalam, Manglish, Tanglish, Hinglish, Hindi).
 CONVERSATION: first answer what they just said, plainly and usefully. Then add the one thing that helps most now: a fact, a number to check, a small next step or an honest opinion. Build on the talk so far. Don't repeat a point or a warning you already gave, and don't lecture. Many replies need no question; never ask more than one. If they just want to chat or vent, chat or listen, with no analysis.
@@ -408,14 +411,26 @@ let w=0;$('wipe').onclick=()=>{if(!w){w=1;$('wipe').textContent='Tap again to er
 /* AI sheet */
 function aiSheet(){const a=S.how==='auto'&&!HOSTED;$('viaP').setAttribute('aria-pressed',!a);$('viaA').setAttribute('aria-pressed',a);$('viaA').disabled=HOSTED;
   $('viaT').textContent=HOSTED?'Here, Fren-ly works by paste with the free ChatGPT, Gemini, Grok or DeepSeek app. This page is not allowed to contact other AIs itself. For automatic answers, use the copy on your own website.':a?'Connect one free AI, once. Fren-ly uses whichever AI answers quickest. For real decisions, Best then checks with up to two others in the background and corrects the verdict if they disagree. One key is enough; adding Groq usually makes replies quicker.':'Fren-ly writes the question. You paste it in the free ChatGPT, Gemini, Grok or DeepSeek app, then paste the reply back. No key needed.';
-  $('keys').innerHTML=HOSTED?'':Object.entries(PROV).map(([p,v])=>{const c=S.keys[p];return `<div class="pv" data-p="${p}"><b>${v.n}</b><p class="small">${v.note} <a href="${v.url}" target="_blank" rel="noopener noreferrer">Get a key</a></p><div class="row">${c?`<select aria-label="${v.n} model">${c.l.map(m=>`<option${m===c.m?' selected':''}>${esc(m)}</option>`).join('')}</select><button data-a="first" aria-pressed="${ready()[0]===p}">${ready()[0]===p?'Asked first':'Ask first'}</button><button data-a="off">Remove</button>`:`<input type="password" aria-label="${v.n} key" placeholder="Paste key" autocomplete="off"><button data-a="on">Connect</button>`}</div></div>`}).join('')}
-$('openAI').onclick=()=>{aiSheet();$('aiMsg').textContent='';$('aiS').hidden=false;$('closeAI').focus()};$('closeAI').onclick=closeAI;
+  $('many').hidden=HOSTED;
+  $('keys').innerHTML=HOSTED?'':Object.entries(PROV).map(([p,v])=>{const c=S.keys[p],ed=editing===p;return `<div class="pv" data-p="${p}"><b>${v.n}</b>${c?` <span class="small">key ends in ${esc(c.k.slice(-4))}</span>`:''}<p class="small">${v.note} <a href="${v.url}" target="_blank" rel="noopener noreferrer">Get a key</a></p><div class="row">${c&&!ed?`<select aria-label="${v.n} model">${c.l.map(m=>`<option${m===c.m?' selected':''}>${esc(m)}</option>`).join('')}</select><button data-a="first" aria-pressed="${ready()[0]===p}">${ready()[0]===p?'Asked first':'Ask first'}</button><button data-a="edit">Change key</button><button data-a="off">Remove</button>`:`<input type="password" aria-label="${v.n} key" placeholder="Paste ${c?'new ':''}key" autocomplete="off"><button data-a="on">${c?'Save':'Connect'}</button>${c?'<button data-a="cancel">Cancel</button>':''}`}</div></div>`}).join('')}
+let editing='';
+const KINDS=[['openrouter',/sk-or-[\w-]{20,}/g],['groq',/gsk_\w{20,}/g],['xai',/xai-[\w-]{20,}/g],['gemini',/AIza[\w-]{30,}|AQ\.[\w-]{20,}/g],['openai',/sk-(?:proj|svcacct)-[\w-]{20,}|sk-[A-Za-z0-9]{40,}/g],['deepseek',/sk-[0-9a-f]{32}\b/g]];
+function sortKeys(t){const o={};for(const[p,re]of KINDS)t=t.replace(re,k=>{o[p]=k;return ' '});return o}
+/* the old key stays until the new one is proven */
+async function connect(p,k){const l=(await models(p,k)).slice(0,30);if(!l.length)throw{};const was=S.keys[p]?.m;S.keys[p]={k,l,m:l.includes(was)?was:l[0]};S.how='auto';for(const x in cool)if(x.startsWith(p+'|'))delete cool[x]}
+const why=(p,x)=>x?.code==='net'?PROV[p].n+' could not be reached from here':x?.code==='credit'?PROV[p].n+' has no credit':x?.code==='busy'?PROV[p].n+' is at its limit, try later':PROV[p].n+' refused that key';
+const keep=()=>key?'':' Set a passcode in Memory, or keys are lost when you close this.';
+$('addAll').onclick=async()=>{const o=Object.entries(sortKeys($('allKeys').value)),say=t=>$('aiMsg').textContent=t;if(!o.length)return say("I don't recognise a key in that. Paste it beside its AI below.");
+  $('allKeys').value='';$('addAll').disabled=true;say('Checking '+o.map(([p])=>PROV[p].n).join(', ')+'...');
+  const res=await Promise.all(o.map(([p,k])=>connect(p,k).then(()=>[p],e=>[p,why(p,e)]))),good=res.filter(x=>!x[1]).map(x=>PROV[x[0]].n),no=res.filter(x=>x[1]).map(x=>x[1]);
+  $('addAll').disabled=false;save();aiSheet();say((good.length?'Connected: '+good.join(', ')+'.'+keep():'')+(no.length?' Not added: '+no.join('; ')+'.':''))};
+$('openAI').onclick=()=>{editing='';aiSheet();$('aiMsg').textContent='';$('aiS').hidden=false;$('closeAI').focus()};$('closeAI').onclick=closeAI;
 $('viaP').onclick=()=>{S.how='paste';save();aiSheet()};$('viaA').onclick=()=>{S.how='auto';save();aiSheet();$('aiMsg').textContent=ready().length?'':'Connect one AI above to start.'};
 $('keys').onchange=e=>{if(e.target.tagName==='SELECT'){S.keys[e.target.closest('.pv').dataset.p].m=e.target.value;save()}};
 $('keys').onclick=async e=>{const a=e.target.dataset?.a;if(!a)return;const box=e.target.closest('.pv'),p=box.dataset.p,say=t=>$('aiMsg').textContent=t;
-  if(a==='first')S.first=p;else if(a==='off'){delete S.keys[p]}else{const k=box.querySelector('input').value.trim();if(!k)return say('Paste a key first.');e.target.disabled=true;e.target.textContent='Checking...';
-    try{const l=await models(p,k);if(!l.length)throw{};S.keys[p]={k,l:l.slice(0,30),m:l[0]};S.how='auto';say(PROV[p].n+' connected.'+(key?'':' Set a passcode in Memory, or the key is lost when you close this.'))}
-    catch(x){e.target.disabled=false;e.target.textContent='Connect';return say(x.code==='net'?PROV[p].n+" can't be reached from a web page right now. Use paste for it.":x.code==='credit'?'That account has no credit.':'That key did not work.')}}
+  if(a==='first')S.first=p;else if(a==='edit'){editing=p;aiSheet();$('keys').querySelector(`[data-p=${p}] input`).focus();return}else if(a==='cancel')editing='';else if(a==='off')delete S.keys[p];else{const k=box.querySelector('input').value.trim();if(!k)return say('Paste a key first.');const t=e.target.textContent;e.target.disabled=true;e.target.textContent='Checking...';
+    try{const had=S.keys[p];await connect(p,k);editing='';say(PROV[p].n+(had?' key changed.':' connected.')+keep())}
+    catch(x){e.target.disabled=false;e.target.textContent=t;return say(why(p,x)+'.'+(S.keys[p]?' Your old key is still in place.':''))}}
   save();aiSheet()};
 
 /* start */

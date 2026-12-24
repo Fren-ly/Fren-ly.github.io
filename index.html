@@ -106,6 +106,10 @@ header button[aria-pressed=true]{background:var(--onband);color:var(--band);bord
 .bar i{height:18px;border-radius:9px;background:var(--card);overflow:hidden;display:block}.bar b{display:block;height:100%;background:var(--good)}
 .t{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--line)}.t div{flex:1;overflow-wrap:anywhere}
 .sheet label.sw{display:flex;gap:12px;align-items:flex-start;padding:6px 0}.sw input{width:24px;height:24px;flex:none;accent-color:var(--bad)}
+/* plain text boxes with dots, so Safari doesn't treat a key as a website password */
+.hid{-webkit-text-security:disc}
+.pv .st{font-size:15px;font-weight:600}.pv .st.no{color:var(--bad)}.pv .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+#aiMsg{font-weight:600;min-height:1.5em;margin:10px 0;position:sticky;top:60px;background:var(--bg);z-index:1}
 #many{background:var(--card);border-radius:18px;padding:14px 16px;margin:12px 0 4px}#many p{margin:2px 0 8px}
 #many input,.pv input{flex:1 1 180px}#many input{min-height:44px;border:1.5px solid var(--line);border-radius:22px;background:var(--bg);padding:4px 16px}
 .pv{padding:14px 0;border-bottom:1.5px solid var(--line)}.pv p{margin:2px 0 8px}.pv a{color:inherit}.pv input,.pv select{flex:1 1 180px;min-height:44px;border:1.5px solid var(--line);border-radius:22px;background:var(--bg);padding:4px 16px;max-width:100%}
@@ -133,13 +137,15 @@ header button[aria-pressed=true]{background:var(--onband);color:var(--band);bord
   <input type="file" id="restore" hidden accept=".json,application/json"><p class="small" id="memMsg" role="status"></p>
   <div id="syncBox"><h3>Sync between devices</h3><div id="syncIn"></div><p class="small" id="syncMsg" role="status"></p></div>
   <h3>The 17 quotients I weigh</h3><ul class="qs" id="qs"></ul>
-  <p class="small">Fren-ly version 2.0</p>
+  <p class="small">Fren-ly version 2.1</p>
 </div></section>
 <section class="sheet" id="aiS" hidden role="dialog" aria-label="AI"><div class="in">
   <div class="row"><h2>Your AI keys</h2><button id="closeAI">Close</button></div>
   <p id="viaT"></p>
-    <div id="many"><label for="allKeys"><b>Paste one or more keys</b></label><p class="small">Fren-ly works out which AI each belongs to and checks it. Pasting a new key replaces the old one.</p><div class="row"><input type="password" id="allKeys" autocomplete="off" placeholder="Paste keys here"><button id="addAll">Add keys</button></div></div>
-  <div id="keys"></div><p class="small" id="aiMsg" role="status"></p>
+    <div id="many"><label for="allKeys"><b>Add or update keys</b></label><p class="small">Paste one key or several together. Each goes to the right AI, and a new key replaces the old one.</p><div class="row"><input type="text" class="hid" id="allKeys" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="Paste keys here"><button id="pasteAll">Paste</button><button id="addAll">Save keys</button></div></div>
+  <p id="aiMsg" role="status"></p>
+  <div class="row"><button id="testAll">Test all keys</button><button id="lockKeys">Set a passcode to keep keys</button></div>
+  <div id="keys"></div>
 </div></section>
 <section class="sheet" id="lock" hidden role="dialog" aria-label="Passcode"><form class="in" id="lockForm">
   <svg id="lockSvg" viewBox="0 0 120 120" aria-hidden="true"></svg>
@@ -200,7 +206,7 @@ $('lockForm').onsubmit=async e=>{e.preventDefault();const p=$('pass').value,er=t
   $('lockGo').disabled=true;er('Working...');
   try{if(lockMode==='new'){const s=crypto.getRandomValues(new Uint8Array(16)),k=await derive(p,s);await chain;key=k;salt=s;await save();navigator.storage?.persist?.().catch(()=>{})}
     else{await open(pending||stored(),p);pending=null;if(lockMode==='restore')await save()}
-    $('pass').value=$('pass2').value='';$('lock').hidden=true;er('');render();if(!$('mem').hidden)mem();if(lockMode==='restore'&&S.sync)S.sync.h='';syncSoon(300);freshen();S.pend?begin(S.pend.t):checkIn()}
+    $('pass').value=$('pass2').value='';$('lock').hidden=true;er('');render();if(!$('mem').hidden)mem();if(!$('aiS').hidden)aiSheet();if(lockMode==='restore'&&S.sync)S.sync.h='';syncSoon(300);freshen();S.pend?begin(S.pend.t):checkIn()}
   catch{er(lockMode==='new'?"This browser can't encrypt here.":'That passcode did not open it.')}
   $('lockGo').disabled=false};
 async function lockNow(){if(!key)return;window.speechSynthesis?.cancel();busy?.abort();await save();key=null;S=fresh();$('mem').hidden=$('aiS').hidden=true;render();showLock('open')}
@@ -349,8 +355,8 @@ function race(text,signal,onText){return new Promise((ok,no)=>{const list=order(
   const cap=setTimeout(()=>end(()=>no({code:'slow'})),30000);signal.addEventListener('abort',()=>end(()=>no({code:'stop'})));
   const next=()=>{clearTimeout(tm);if(over||win)return;let c;while((c=list.shift())&&dead.has(c.p));if(!c)return void(live.size||end(()=>no(err)));
     const id=kid(c),ac=new AbortController(),t0=Date.now();live.set(id,ac);const sp=S.speed[id];tm=setTimeout(next,sp?Math.min(2500,Math.max(1000,sp*2)):n++?2000:350);
-    stream(c.p,c.m,text,ac.signal,t=>{if(over||win&&win!==id)return;if(!win){win=id;clearTimeout(tm);S.speed[id]=Date.now()-t0;live.forEach((a,x)=>{if(x!==id){S.speed[x]=Math.max(S.speed[x]||0,Date.now()-t0+3000);a.abort()}})}onText(t)})
-      .then(x=>{if(!win||win===id)end(()=>ok({...x,c}))},e=>{live.delete(id);if(over||win&&win!==id)return;if(e.code!=='stop'){err=e;cool[id]=Date.now();if(['key','credit','net'].includes(e.code))dead.add(c.p)}if(win===id){win=null;onText('')}next()})};
+    stream(c.p,c.m,text,ac.signal,t=>{if(over||win&&win!==id)return;if(!win){win=id;health[c.p]='Working';clearTimeout(tm);S.speed[id]=Date.now()-t0;live.forEach((a,x)=>{if(x!==id){S.speed[x]=Math.max(S.speed[x]||0,Date.now()-t0+3000);a.abort()}})}onText(t)})
+      .then(x=>{if(!win||win===id)end(()=>ok({...x,c}))},e=>{live.delete(id);if(over||win&&win!==id)return;if(e.code!=='stop'){err=e;cool[id]=Date.now();if(ILL[e.code])health[c.p]=ILL[e.code];if(['key','credit','net'].includes(e.code))dead.add(c.p)}if(win===id){win=null;onText('')}next()})};
   next()})}
 /* compare: majority wins, a tie goes to the careful side */
 const most=(a,careful)=>{const c={};a.forEach(x=>c[x]=(c[x]||0)+1);return Object.keys(c).sort((x,y)=>c[y]-c[x]||careful.indexOf(x)-careful.indexOf(y))[0]};
@@ -483,23 +489,34 @@ $('syncIn').onclick=async e=>{const a=e.target.dataset?.y;if(!a)return;
 function aiSheet(){
   $('viaT').textContent=HOSTED?'This copy cannot reach your AIs. Use Fren-ly on your own site.':ready().length?'All set. Fren-ly picks the quickest AI for every reply and double-checks real decisions with others. You never have to choose.':'One-time setup: get a free Groq key, paste it here, then just talk. Add Gemini or OpenRouter later for backup.';
   $('many').hidden=HOSTED;
-  $('keys').innerHTML=HOSTED?'':Object.entries(PROV).sort(([a],[b])=>(b==='groq')-(a==='groq')).map(([p,v])=>{const c=S.keys[p],ed=editing===p;return `<div class="pv" data-p="${p}"><b>${v.n}</b>${c?` <span class="small">key ends in ${esc(c.k.slice(-4))}</span>`:''}<p class="small">${v.note} <a href="${v.url}" target="_blank" rel="noopener noreferrer">Get a key</a></p><div class="row">${c&&!ed?`<button data-a="edit">Change key</button><button data-a="off">Remove</button>`:`<input type="password" aria-label="${v.n} key" placeholder="Paste ${c?'new ':''}key" autocomplete="off"><button data-a="on">${c?'Save':'Connect'}</button>${c?'<button data-a="cancel">Cancel</button>':''}`}</div></div>`}).join('')}
-let editing='';
+  const n=ready().length;$('testAll').hidden=HOSTED||!n;$('lockKeys').hidden=HOSTED||!n||!!key;
+  $('keys').innerHTML=HOSTED?'':Object.entries(PROV).sort(([a],[b])=>(b==='groq')-(a==='groq')).map(([p,v])=>{const c=S.keys[p],w=c&&health[p];return `<div class="pv" data-p="${p}"><div class="top"><b>${v.n}</b><span class="st${w&&w!=='Working'?' no':''}">${c?w||'Saved':''}</span></div><p class="small">${v.note} <a href="${v.url}" target="_blank" rel="noopener noreferrer">Get a key</a></p><div class="row"><input type="text" class="hid" id="key-${p}" aria-label="${v.n} key" placeholder="${c?'Saved key ends in '+esc(c.k.slice(-4)):'No key yet'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true"><button data-a="paste">Paste</button><button data-a="on">${c?'Update':'Save'}</button>${c?'<button data-a="test">Test</button><button data-a="off">Remove</button>':''}</div></div>`}).join('')}
+/* what each key last did, so a dead one is easy to spot */
+const health={},ILL={key:'Key refused',credit:'No credit',busy:'Limit reached for now',net:'Not reachable'};
 const KINDS=[['openrouter',/sk-or-[\w-]{20,}/g],['groq',/gsk_\w{20,}/g],['xai',/xai-[\w-]{20,}/g],['gemini',/AIza[\w-]{30,}|AQ\.[\w-]{20,}/g],['openai',/sk-(?:proj|svcacct)-[\w-]{20,}|sk-[A-Za-z0-9]{40,}/g],['deepseek',/sk-[0-9a-f]{32}\b/g]];
 function sortKeys(t){const o={};for(const[p,re]of KINDS)t=t.replace(re,k=>{o[p]=k;return ' '});return o}
 /* the old key stays until the new one is proven */
-async function connect(p,k){const l=(await models(p,k)).slice(0,30);if(!l.length)throw{};S.keys[p]={k,l,m:l[0],t:Date.now()};for(const x in cool)if(x.startsWith(p+'|'))delete cool[x]}
+async function connect(p,k){const l=(await models(p,k)).slice(0,30);if(!l.length)throw{};S.keys[p]={k,l,m:l[0],t:Date.now()};health[p]='Working';for(const x in cool)if(x.startsWith(p+'|'))delete cool[x]}
 const why=(p,x)=>x?.code==='net'?PROV[p].n+' could not be reached from here':x?.code==='credit'?PROV[p].n+' has no credit':x?.code==='busy'?PROV[p].n+' is at its limit, try later':PROV[p].n+' refused that key';
-const keep=()=>key?'':' Set a passcode in Memory, or keys are lost when you close this.';
+const keep=()=>key?'':' Now set a passcode, or keys are lost when you close Safari.';
+const grab=async()=>{try{return (await navigator.clipboard.readText()).trim()}catch{return ''}};
+async function test(p){try{await models(p,S.keys[p].k);health[p]='Working'}catch(x){health[p]=ILL[x?.code]||'Did not answer'}}
+$('pasteAll').onclick=async()=>{const v=await grab();if(!v)return void($('aiMsg').textContent='Safari did not allow that. Touch and hold the box, then choose Paste.');$('allKeys').value=v;$('addAll').click()};
+$('testAll').onclick=async e=>{e.target.disabled=true;e.target.textContent='Testing...';await Promise.all(ready().map(test));e.target.disabled=false;e.target.textContent='Test all keys';aiSheet();$('aiMsg').textContent='Tested. Each result is beside its AI.'};
+$('lockKeys').onclick=()=>showLock('new');
 $('addAll').onclick=async()=>{const o=Object.entries(sortKeys($('allKeys').value)),say=t=>$('aiMsg').textContent=t;if(!o.length)return say("I don't recognise a key in that. Paste it beside its AI below.");
-  $('allKeys').value='';$('addAll').disabled=true;say('Checking '+o.map(([p])=>PROV[p].n).join(', ')+'...');
+  $('allKeys').value='';$('addAll').disabled=$('pasteAll').disabled=true;say('Checking '+o.map(([p])=>PROV[p].n).join(', ')+'...');
   const res=await Promise.all(o.map(([p,k])=>connect(p,k).then(()=>[p],e=>[p,why(p,e)]))),good=res.filter(x=>!x[1]).map(x=>PROV[x[0]].n),no=res.filter(x=>x[1]).map(x=>x[1]);
-  $('addAll').disabled=false;save();aiSheet();if(good.length&&S.pend){closeAI();return}say((good.length?'Connected: '+good.join(', ')+'.'+keep():'')+(no.length?' Not added: '+no.join('; ')+'.':''))};
-$('openAI').onclick=()=>{editing='';aiSheet();$('aiMsg').textContent='';$('aiS').hidden=false;$('closeAI').focus()};$('closeAI').onclick=closeAI;
+  $('addAll').disabled=$('pasteAll').disabled=false;save();aiSheet();if(good.length&&S.pend){closeAI();return}say((good.length?'Saved and working: '+good.join(', ')+'.'+keep():'')+(no.length?' Not added: '+no.join('; ')+'.':''))};
+$('openAI').onclick=()=>{aiSheet();$('aiMsg').textContent='';$('aiS').hidden=false;$('closeAI').focus()};$('closeAI').onclick=closeAI;
 $('keys').onclick=async e=>{const a=e.target.dataset?.a;if(!a)return;const box=e.target.closest('.pv'),p=box.dataset.p,say=t=>$('aiMsg').textContent=t;
-  if(a==='edit'){editing=p;aiSheet();$('keys').querySelector(`[data-p=${p}] input`).focus();return}else if(a==='cancel')editing='';else if(a==='off')delete S.keys[p];else{const k=box.querySelector('input').value.trim();if(!k)return say('Paste a key first.');const t=e.target.textContent;e.target.disabled=true;e.target.textContent='Checking...';
-    try{const had=S.keys[p];await connect(p,k);editing='';say(PROV[p].n+(had?' key changed.':' connected.')+keep());if(S.pend){save();closeAI();return}}
-    catch(x){e.target.disabled=false;e.target.textContent=t;return say(why(p,x)+'.'+(S.keys[p]?' Your old key is still in place.':''))}}
+  if(a==='off'){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Tap again to remove';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.sure;e.target.textContent='Remove'}},4000);return}delete S.keys[p];delete health[p];say(PROV[p].n+' key removed. To cancel the key itself, delete it on their website too.')}
+  else if(a==='test'){e.target.disabled=true;e.target.textContent='Testing...';await test(p);aiSheet();say(PROV[p].n+': '+health[p].toLowerCase()+'.');return}
+  else{const f=box.querySelector('input');if(a==='paste'){const v=await grab();if(!v)return say('Safari did not allow that. Touch and hold the box, then choose Paste.');f.value=v}
+    const raw=f.value.trim();if(!raw)return say(S.keys[p]?'Paste the new key in the box, then tap Update.':'Paste a key first.');
+    const found=sortKeys(raw),kinds=Object.keys(found);if(kinds.length&&!found[p])return say(`That key looks like it is for ${PROV[kinds[0]].n}, not ${PROV[p].n}.`);const k=found[p]||raw,b=box.querySelector('[data-a=on]'),t=b.textContent;b.disabled=true;b.textContent='Checking...';
+    try{const had=S.keys[p];await connect(p,k);say(PROV[p].n+(had?' key updated and working.':' key saved and working.')+keep());if(S.pend){save();closeAI();return}}
+    catch(x){b.disabled=false;b.textContent=t;return say(why(p,x)+'.'+(S.keys[p]?' Your old key is still in place.':''))}}
   save();aiSheet()};
 
 /* iPhone: keep the typing box above the keyboard */

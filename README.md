@@ -77,7 +77,7 @@ The app applies these itself. The AI cannot overrule them. "Act" becomes "Wait" 
 | A2 | Pick the quickest AI automatically for every reply and show words as they arrive; the user never chooses or pastes answers | Built |
 | A3 | For a real decision, check with up to two more AIs in the background; the majority verdict wins, and a split goes to the careful side | Built |
 | A4 | Bring in another AI within about 2 seconds if the first is slow or at its limit; paid keys are only a backup | Built |
-| A7 | Add, change or remove each AI's key inside the app; an old key stays until its replacement works | Built |
+| A7 | A Keys page with a box for every AI: paste, update, test or remove; an old key stays until its replacement works | Built |
 | A5 | Show what each AI said | Built |
 
 ### 6. Privacy

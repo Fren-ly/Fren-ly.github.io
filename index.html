@@ -14,10 +14,11 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#1d0a12);--ink:light-dark(#35091b,#fdeef0);--soft:light-dark(#7a4a5b,#d3a9b6);--band:light-dark(#ffc02e,#5c1231);--onband:light-dark(#35091b,#fff3d6);--me:light-dark(#6b1236,#ffc02e);--onme:light-dark(#ffffff,#35091b);--card:light-dark(#fff0c9,#371421);--line:light-dark(#e6c9a0,#6b3448);--good:#f5a300;--mix:light-dark(#ffdf94,#8d6420);--bad:light-dark(#cf1f2e,#ff5d63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Hind Madurai',system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{height:100%;height:var(--h,100dvh);position:fixed;inset:0 0 auto 0;margin:0;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);font:17px/1.5 'Hind Madurai',system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
 h1,h2,h3{font-family:'Baloo 2','Hind Madurai',system-ui,sans-serif;line-height:1.1;margin:0}
-button,input,textarea{font:inherit;color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+button,summary,a,label{touch-action:manipulation}
 button{min-height:44px;border:1.5px solid var(--line);background:transparent;border-radius:22px;padding:6px 16px;cursor:pointer}
 button.main{background:var(--me);color:var(--onme);border-color:var(--me);font-weight:600}
 button[aria-pressed=true]{background:var(--me);color:var(--onme);border-color:var(--me)}
@@ -48,7 +49,7 @@ header button[aria-pressed=true]{background:var(--onband);color:var(--band);bord
 <style>
 #scroll{flex:1;overflow-y:auto;overscroll-behavior:contain}
 #hello{background:var(--band);color:var(--onband);padding:4px 16px 24px;text-align:center}
-#hello svg{width:min(330px,86vw);height:auto;display:block;margin:auto}
+#hello svg{width:min(330px,86vw);height:auto;max-height:34dvh;display:block;margin:auto}
 #hello svg text{font:600 15px 'Hind Madurai',sans-serif;fill:currentColor;text-anchor:middle}
 #hello h2{font-size:34px;max-width:15ch;margin:0 auto}
 #hello p{max-width:38ch;margin:8px auto 14px}
@@ -86,7 +87,9 @@ header button[aria-pressed=true]{background:var(--onband);color:var(--band);bord
 <div id="save" hidden><span>Memory will vanish when you close this.</span><button id="saveBtn">Set a passcode</button></div>
 
 <style>
-#form{border-top:1.5px solid var(--line);padding:10px 16px 12px}
+#form{border-top:1.5px solid var(--line);padding:10px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+@media(max-width:385px){#modeNote{display:none}header h1{font-size:24px}}
+.kb #save,.kb #form>div.row{display:none}.kb #form .in{margin-top:0}.kb header{padding-block:3px}
 #form>div{max-width:720px;margin:auto}
 #form .in{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
 #msg{flex:1;resize:none;min-height:48px;max-height:130px;border:1.5px solid var(--line);border-radius:24px;background:transparent;padding:10px 16px}
@@ -95,13 +98,13 @@ header button[aria-pressed=true]{background:var(--onband);color:var(--band);bord
 </style>
 <form id="form">
   <div class="row"><button type="button" id="compare" aria-pressed="true">Best</button><button type="button" id="quick" aria-pressed="false">Quick</button><button type="button" id="deep" aria-pressed="false">Deep</button><span class="small" id="modeNote"></span></div>
-  <div class="in"><textarea id="msg" rows="1" aria-label="Message" placeholder="Enthaanu, bro?"></textarea><button type="button" id="mic" aria-pressed="false" hidden>Mic</button><button class="main" id="go">Send</button></div>
+  <div class="in"><textarea id="msg" rows="1" enterkeyhint="send" autocapitalize="sentences" aria-label="Message" placeholder="Enthaanu, bro?"></textarea><button type="button" id="mic" aria-pressed="false" hidden>Mic</button><button class="main" id="go">Send</button></div>
 </form>
 
 <style>
-.sheet{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:5}
+.sheet{position:absolute;inset:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg);overflow-y:auto;z-index:5}
 .sheet .in{max-width:640px;margin:auto;padding:16px 16px 48px}
-.sheet h2{font-size:32px;flex:1}.sheet h3{font-size:22px;margin:28px 0 8px}
+.sheet h2{font-size:32px;flex:1}#mem .in>.row:first-child,#aiS .in>.row:first-child{position:sticky;top:0;z-index:1;background:var(--bg);margin:-16px -16px 0;padding:10px 16px}.sheet h3{font-size:22px;margin:28px 0 8px}
 .bar{display:grid;grid-template-columns:70px minmax(0,1fr) 78px;gap:10px;align-items:center;margin:8px 0}
 .bar i{height:18px;border-radius:9px;background:var(--card);overflow:hidden;display:block}.bar b{display:block;height:100%;background:var(--good)}
 .t{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--line)}.t div{flex:1;overflow-wrap:anywhere}
@@ -115,6 +118,7 @@ header button[aria-pressed=true]{background:var(--onband);color:var(--band);bord
 #lock{background:var(--band);color:var(--onband)}
 #lock .in{text-align:center;padding-top:9vh}#lock svg{width:150px}
 #lock input{width:100%;max-width:320px;min-height:50px;border-radius:25px;border:2px solid currentColor;background:transparent;padding:0 18px;text-align:center;margin:8px auto;display:block}
+#lock .who{position:absolute;width:1px;height:1px;min-height:0;opacity:0;pointer-events:none}
 #lock button{border-color:currentColor;margin:6px 4px}#lockErr{min-height:1.5em;font-weight:600}
 </style>
 <section class="sheet" id="mem" hidden role="dialog" aria-label="Memory"><div class="in">
@@ -143,7 +147,7 @@ header button[aria-pressed=true]{background:var(--onband);color:var(--band);bord
 <section class="sheet" id="lock" hidden role="dialog" aria-label="Passcode"><form class="in" id="lockForm">
   <svg id="lockSvg" viewBox="0 0 120 120" aria-hidden="true"></svg>
   <h2 id="lockT"></h2><p id="lockP"></p>
-  <input type="password" id="pass" aria-label="Passcode" autocomplete="off"><input type="password" id="pass2" aria-label="Repeat passcode" placeholder="Repeat it" autocomplete="off">
+  <input class="who" type="text" value="Fren-ly memory" autocomplete="username" readonly tabindex="-1" aria-hidden="true"><input type="password" id="pass" aria-label="Passcode" autocomplete="current-password"><input type="password" id="pass2" aria-label="Repeat passcode" placeholder="Repeat it" autocomplete="off">
   <p id="lockErr" role="alert"></p>
   <button class="main" id="lockGo"></button><button type="button" id="lockNo"></button>
 </form></section>
@@ -185,7 +189,7 @@ async function open(txt,p){const o=JSON.parse(txt), s=un(o.salt), k=await derive
 
 /* lock screen */
 let pending=null;
-function showLock(m){lockMode=m;const n=m==='new';$('lock').hidden=false;$('pass').value=$('pass2').value='';$('lockErr').textContent='';$('pass2').hidden=!n;
+function showLock(m){lockMode=m;const n=m==='new';$('lock').hidden=false;$('pass').value=$('pass2').value='';$('lockErr').textContent='';$('pass2').hidden=!n;$('pass').autocomplete=n?'off':'current-password';
   $('lockT').textContent=n?'Lock your memory':'Welcome back';
   $('lockP').textContent=n?'Your memory is encrypted with this passcode. Use 6 or more characters. If you forget it, nobody can recover it.':m==='restore'?'Enter the passcode of this backup. It replaces what is here now.':'Enter your passcode to open your memory.';
   $('pass').placeholder=n?'New passcode':'Passcode';$('lockGo').textContent=n?'Lock it':'Open';$('lockNo').textContent=m==='open'?'Forgot it: erase and start new':'Not now';$('pass').focus()}
@@ -197,7 +201,7 @@ $('lockForm').onsubmit=async e=>{e.preventDefault();const p=$('pass').value,er=t
   if(lockMode==='new'&&p.length<6)return er('Use at least 6 characters.');
   if(lockMode==='new'&&p!==$('pass2').value)return er("The two don't match.");
   $('lockGo').disabled=true;er('Working...');
-  try{if(lockMode==='new'){const s=crypto.getRandomValues(new Uint8Array(16)),k=await derive(p,s);await chain;key=k;salt=s;await save()}
+  try{if(lockMode==='new'){const s=crypto.getRandomValues(new Uint8Array(16)),k=await derive(p,s);await chain;key=k;salt=s;await save();navigator.storage?.persist?.().catch(()=>{})}
     else{await open(pending||stored(),p);pending=null;if(lockMode==='restore')await save()}
     $('pass').value=$('pass2').value='';$('lock').hidden=true;er('');render();if(!$('mem').hidden)mem();if(lockMode==='restore'&&S.sync)S.sync.h='';syncSoon(300);S.pend?begin(S.pend.t,S.pend.md,S.pend.got):checkIn()}
   catch{er(lockMode==='new'?"This browser can't encrypt here.":'That passcode did not open it.')}
@@ -371,7 +375,7 @@ async function second(text,r,it,msg,st){const used=new Set([maker(r.c)]),pick=[]
   const all=[{by:named(r.c),text:r.text},...more],say=all.map(g=>meta(g.text)).filter(m=>VER[m?.verdict]),was=it.verdict;it.agree='';
   if(more.length){msg.cmp=views(all);
     if(say.length>1){const v=most(say.map(m=>m.verdict),['learn','wait','act']),n=say.filter(m=>m.verdict===v).length;it.ai=v;for(const[k]of WH)it.r[k]=most(say.map(m=>m[k]).filter(x=>/^(good|mixed|bad)$/.test(x)),['bad','mixed','good'])||'na';judge(it);
-      it.agree=n===say.length?`All ${n} AIs say ${VER[v].toLowerCase()}.`:(n*2>say.length?`${n} of ${say.length} AIs say ${VER[v].toLowerCase()}.`:'The AIs disagree, so I took the careful side.')+(it.verdict!==was?` I said ${VER[was].toLowerCase()} at first.`:'')}}
+      it.agree=n===say.length?`${n===2?'Both':'All '+n} AIs say ${VER[v].toLowerCase()}.`:(n*2>say.length?`${n} of ${say.length} AIs say ${VER[v].toLowerCase()}.`:'The AIs disagree, so I took the careful side.')+(it.verdict!==was?` I said ${VER[was].toLowerCase()} at first.`:'')}}
   const end=nearEnd();patch(msg);if(end&&!busy)down();save()}
 function byPaste(text,el,signal,got){return new Promise((ok,no)=>{el.className='ask';el.innerHTML=`<p>Tap an app. Your question is copied: paste it there, then copy the whole reply back here.${got?' Do this with two or more apps, then compare.':''}${HOSTED?' For automatic answers with no pasting, open the copy on your own website.':''}</p><div class="row">${APPS.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')}<button type="button" data-c>Copy only</button></div><p class="small" role="status" style="margin:8px 0 0"></p><textarea id="reply" aria-label="Reply from the AI" placeholder="Paste the reply here"></textarea><button type="button" class="main" data-u>${got?'Add this reply':'Use this reply'}</button>${got?' <button type="button" data-g>Compare</button><p class="small" id="gotN" style="margin:10px 0 0"></p>':''}`;
   const tally=()=>{if(!got)return;el.querySelector('[data-g]').disabled=got.length<2;$('gotN').textContent=got.length?'Added: '+got.map(g=>g.by).join(', '):'Nothing added yet.'};tally();
@@ -417,9 +421,9 @@ async function run(t,md,got=[]){const deep=md==='deep',multi=md==='compare',st=S
     S.chat.push(msg);speak(msg.t);if(fresh1&&multi&&!paste)setTimeout(()=>second(pr,r,fresh1,msg,st))}
   catch(e){if(S!==st)return;const c=e?.code;S.chat.push({t:ctl.signal.aborted?'Okay, stopped.':c==='busy'?'The free limit is used up for now. Wait a bit, connect a second AI, or switch to paste in the AI menu.':c==='key'?'That AI refused the key. Check it in the AI menu.':c==='credit'?'That AI account has no credit. Pick a free one in the AI menu.':c==='net'?"I couldn't reach that AI. Check your internet, or switch to paste in the AI menu.":c==='slow'?'The free AIs are too slow right now. Try again, or connect Groq in the AI menu; it is usually the quickest.':"That didn't go through. Try once more?"})}
   finally{busy=null;st.pend=null;$('go').textContent='Send';if(S===st){render();save();const c=$('log').lastElementChild;if(c&&c.offsetHeight>$('scroll').clientHeight)c.scrollIntoView({block:'start'})}}}
-$('form').onsubmit=e=>{e.preventDefault();busy?busy.abort():send($('msg').value)};
+$('form').onsubmit=e=>{e.preventDefault();wake();busy?busy.abort():send($('msg').value)};
 const grow=()=>{const m=$('msg');m.style.height='auto';m.style.height=Math.min(m.scrollHeight+3,130)+'px'};
-$('msg').oninput=grow;$('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)send($('msg').value)}};
+$('msg').oninput=grow;$('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy){wake();send($('msg').value)}}};
 $('starters').onclick=e=>{if(e.target.tagName==='BUTTON')send(e.target.textContent)};
 $('log').onclick=e=>{const b=e.target.closest('button'),c=e.target.closest('.v');if(!b||!c)return;const it=S.items.find(i=>i.id===c.dataset.id);if(!it)return;
   if(b.dataset.m){it.motive=b.dataset.m;it.mine=1;judge(it)}else it.out=it.out===b.dataset.o?'':b.dataset.o;
@@ -432,6 +436,7 @@ $('peace').onclick=()=>{S.peace=!S.peace;$('peace').setAttribute('aria-pressed',
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,TTS=window.speechSynthesis;let rec=null;
 if(!HOSTED&&TTS)$('speakRow').hidden=false;if(!HOSTED&&SR)$('mic').hidden=false;
 const tongue=t=>/[\u0b80-\u0bff]/.test(t)?'ta-IN':/[\u0d00-\u0d7f]/.test(t)?'ml-IN':/[\u0900-\u097f]/.test(t)?'hi-IN':'en-IN';
+let awake=false;const wake=()=>{if(awake||HOSTED||!TTS||!S.speak)return;awake=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;TTS.speak(u)};
 function speak(t){if(HOSTED||!TTS||!S.speak)return;TTS.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=tongue(t);const v=TTS.getVoices().find(v=>v.lang.replace('_','-')===u.lang);if(v)u.voice=v;TTS.speak(u)}
 $('mic').onclick=()=>{if(rec)return rec.stop();TTS?.cancel();const was=$('msg').value.trim(),hint=$('msg').placeholder,x=rec=new SR();x.lang='en-IN';x.interimResults=true;x.continuous=false;
   $('mic').setAttribute('aria-pressed',true);$('msg').placeholder='Listening...';let bad='';
@@ -468,7 +473,7 @@ function syncUI(){$('syncBox').hidden=HOSTED;if(HOSTED)return;const y=S.sync,n=S
     :n?`<ol><li>In Cloudflare, make the Worker <b>fren-ly-sync</b> with its database. <a href="https://github.com/Fren-ly/Fren-ly.github.io/blob/main/cloudflare/SETUP.md" target="_blank" rel="noopener noreferrer">Steps</a></li><li><button data-y="code">Copy SYNC_CODE</button> and save it there as a secret.</li><li><button data-y="connect" class="main">Connect</button> <button data-y="cancel">Cancel</button></li></ol>`
     :joinOpen?'<label for="linkIn">Link code from your other device</label><input type="password" id="linkIn" autocomplete="off" placeholder="frenly-..."><div class="row"><button data-y="join" class="main">Join</button><button data-y="cancel">Cancel</button></div>'
     :'<p>Keep your phone and computer in step through your own Cloudflare. Set it up on one device, then join from the other.</p><div class="row"><button data-y="new">Set up here</button><button data-y="have">Join another device</button></div>'}
-const clip=async(t,m)=>{try{await navigator.clipboard.writeText(t);syncMsg=m}catch{syncMsg='Copy was blocked by the browser. Try again.'}};
+const clip=async(t,m)=>{try{if(typeof t!=='string'&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':t.then(x=>new Blob([x],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await t);syncMsg=m}catch{syncMsg='Copy was blocked by the browser. Try again.'}};
 async function link(root){S.sync={url:CLOUD,root,rev:0,h:'',at:0};syncMsg='Connecting...';syncUI();const y=S.sync;for(let i=0;i<20&&syncing;i++)await new Promise(r=>setTimeout(r,300));const ok=await syncNow();
   if(ok){S.syncNew='';joinOpen=false;syncMsg='Connected.'}else if(S.sync===y){S.sync=null;syncMsg||='That did not finish. Try again.'}save(true);mem()}
 let sureDel=0;
@@ -476,7 +481,7 @@ $('syncIn').onclick=async e=>{const a=e.target.dataset?.y;if(!a)return;
   if(a==='new'){S.syncNew=url64(crypto.getRandomValues(new Uint8Array(32)));syncMsg='';save(true)}
   else if(a==='have'){joinOpen=true;syncMsg=''}
   else if(a==='cancel'){S.syncNew='';joinOpen=false;syncMsg='';document.activeElement?.blur();save(true)}
-  else if(a==='code')await clip((await secrets(S.syncNew)).code,'SYNC_CODE copied. Paste it in Cloudflare.');
+  else if(a==='code')await clip(secrets(S.syncNew).then(k=>k.code),'SYNC_CODE copied. Paste it in Cloudflare.');
   else if(a==='link')await clip('frenly-'+S.sync.root,'Link code copied.');
   else if(a==='connect')return link(S.syncNew);
   else if(a==='join'){const m=$('linkIn').value.trim().match(/^frenly-([\w-]{43})$/);if(!m){$('syncMsg').textContent='That is not a full link code. Copy it again from your other device.';return}document.activeElement?.blur();return link(m[1])}
@@ -509,6 +514,10 @@ $('keys').onclick=async e=>{const a=e.target.dataset?.a;if(!a)return;const box=e
     try{const had=S.keys[p];await connect(p,k);editing='';say(PROV[p].n+(had?' key changed.':' connected.')+keep())}
     catch(x){e.target.disabled=false;e.target.textContent=t;return say(why(p,x)+'.'+(S.keys[p]?' Your old key is still in place.':''))}}
   save();aiSheet()};
+
+/* iPhone: keep the typing box above the keyboard */
+const vv=window.visualViewport;
+if(vv&&!HOSTED){const fit=()=>{if(vv.scale>1.05)return;const end=nearEnd();document.documentElement.style.setProperty('--h',vv.height+'px');document.body.style.top=vv.offsetTop+'px';document.documentElement.classList.toggle('kb',vv.height<innerHeight*.78);if(end&&S.chat.length)down()};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
 
 /* start */
 const hot=window.claude?.hot;

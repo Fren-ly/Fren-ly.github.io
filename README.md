@@ -4,7 +4,7 @@ A private AI companion that checks a decision with you before you act.
 
 **Wealth, Health, Peace, Joy.** If it brings money but destroys peace, it's bad. If it brings fame but destroys health, it's bad. Learn wide, act wise.
 
-Fren-ly is for personal use. The app is one file, `index.html`. Sync is optional and uses a small script in `cloudflare/`.
+Fren-ly is for personal use. The app is `index.html`, with file tools in `lib/`. Sync is optional and uses a small script in `cloudflare/`.
 
 ## Set up
 
@@ -79,6 +79,21 @@ The app applies these itself. The AI cannot overrule them. "Act" becomes "Wait" 
 | A4 | Bring in another AI within about 2 seconds if the first is slow or at its limit; paid keys are only a backup | Built |
 | A7 | A Keys page with a box for every AI: paste, update, test or remove; an old key stays until its replacement works | Built |
 | A5 | Show what each AI said | Built |
+
+### 5b. Files and making things
+
+| ID | Requirement | Status |
+|---|---|---|
+| F1 | Attach by button, camera, paste or drop, up to 6 at once | Built |
+| F2 | Read pictures, PDF (scans too), Word, Excel, PowerPoint, text and code | Built |
+| F3 | Listen to voice notes and audio; short videos | Partly: video needs a Gemini key and must be under 14 MB |
+| F4 | Open links and read the page | Partly: needs a Groq or Gemini key |
+| F5 | Make and change pictures through the user's own Cloudflare | Built |
+| F6 | Make animations, drawings, charts and small games, run in a sealed box with no internet | Built |
+| F7 | Compose instrumental music and save it as audio | Built |
+| F8 | Make Word, Excel, CSV, HTML and text files; PDF through the print screen | Built |
+| F9 | Copy, share or save any long reply, and export the chat | Built |
+| F10 | Keep attachments encrypted on the device; they are not synced | Built |
 
 ### 6. Privacy
 

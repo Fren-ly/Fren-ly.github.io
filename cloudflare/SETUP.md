@@ -22,6 +22,14 @@ Never put a code or key in this repository.
 2. Select **Add binding**, then **D1 database**.
 3. Variable name: `DB`. Database: `fren-ly-sync`. Add it.
 
+## 3b. Turn on pictures (optional)
+
+1. In the same **Bindings** tab, select **Add binding**, then **Workers AI**.
+2. Variable name: `AI`. Add it.
+
+If you made the Worker before version 3, also open **Edit code**, replace everything with the current [worker.js](worker.js), and select **Deploy**.
+Picture descriptions, and a picture you ask to change, go to Cloudflare's AI unscrambled.
+
 ## 4. Add the code from the app
 
 1. In Fren-ly, open **Memory > Sync between devices > Set up here**, then **Copy SYNC_CODE**.

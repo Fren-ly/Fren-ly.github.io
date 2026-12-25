@@ -1,5 +1,6 @@
-// Fren-ly sync. Holds one scrambled copy of the memory; it cannot read it.
+// Fren-ly storage and pictures. It holds one scrambled copy of the memory and cannot read it.
 // Needs: a D1 database bound as DB, and a secret named SYNC_CODE (made by the app).
+// For pictures: a Workers AI binding named AI. Picture descriptions are not scrambled.
 const ALLOWED = ['https://fren-ly.github.io', 'http://127.0.0.1:47813'];
 const MAX = 1_500_000;
 let made = false;
@@ -19,7 +20,7 @@ export default {
       'Cache-Control': 'no-store', Vary: 'Origin',
       ...(ALLOWED.includes(origin) && {
         'Access-Control-Allow-Origin': origin,
-        'Access-Control-Allow-Methods': 'GET, PUT, DELETE',
+        'Access-Control-Allow-Methods': 'GET, PUT, POST, DELETE',
         'Access-Control-Allow-Headers': 'Authorization, Content-Type',
         'Access-Control-Max-Age': '86400',
       }),
@@ -30,12 +31,35 @@ export default {
     const code = (env.SYNC_CODE || '').trim();
     const missing = !env.DB ? 'no-db' : code.length < 30 ? 'no-code' : '';
     if (path.pathname === '/') {
-      const text = { '': 'Fren-ly sync is ready.', 'no-db': 'Not ready: add the D1 database as a binding named DB.', 'no-code': 'Not ready: add the secret named SYNC_CODE.' };
+      const text = { '': 'Fren-ly sync is ready. Pictures are ' + (env.AI ? 'ready too.' : 'off: add a Workers AI binding named AI.'), 'no-db': 'Not ready: add the D1 database as a binding named DB.', 'no-code': 'Not ready: add the secret named SYNC_CODE.' };
       return new Response(text[missing], { headers: head });
     }
-    if (path.pathname !== '/v1') return json({ error: 'not-found' }, 404);
+    if (!['/v1', '/can', '/image'].includes(path.pathname)) return json({ error: 'not-found' }, 404);
     if (missing) return json({ error: missing }, 503);
     if (!(await same((req.headers.get('Authorization') || '').replace(/^Bearer /, ''), code))) return json({ error: 'code' }, 401);
+
+    if (path.pathname === '/can') return json({ image: !!env.AI });
+    if (path.pathname === '/image') {
+      if (!env.AI) return json({ error: 'no-ai' }, 503);
+      if (req.method !== 'POST') return json({ error: 'method' }, 405);
+      const raw = await req.text();
+      if (raw.length > MAX) return json({ error: 'too-big' }, 413);
+      let b;
+      try { b = JSON.parse(raw); } catch { return json({ error: 'bad' }, 400); }
+      const prompt = String(b.prompt || '').trim().slice(0, 2000), side = v => String(Math.min(1280, Math.max(256, Math.round((+v || 1024) / 16) * 16)));
+      if (!prompt) return json({ error: 'bad' }, 400);
+      const form = new FormData();
+      form.append('prompt', prompt); form.append('width', side(b.width)); form.append('height', side(b.height));
+      (Array.isArray(b.images) ? b.images : []).slice(0, 2).forEach((x, i) => form.append('input_image_' + i, new Blob([Uint8Array.from(atob(x), c => c.charCodeAt(0))], { type: 'image/jpeg' })));
+      const packed = new Response(form);
+      try {
+        const out = await env.AI.run('@cf/black-forest-labs/flux-2-klein-4b', { multipart: { body: packed.body, contentType: packed.headers.get('content-type') } });
+        return out?.image ? json({ image: out.image }) : json({ error: 'refused' }, 502);
+      } catch (e) {
+        const m = String(e?.message || e);
+        return json({ error: /neuron|quota|allocation|429|limit/i.test(m) ? 'limit' : /nsfw|flagged|safety|moderat/i.test(m) ? 'refused' : 'picture', detail: m.slice(0, 200) }, 502);
+      }
+    }
 
     if (!made) {
       await env.DB.prepare('CREATE TABLE IF NOT EXISTS box (id INTEGER PRIMARY KEY, rev INTEGER NOT NULL, data TEXT NOT NULL)').run();
